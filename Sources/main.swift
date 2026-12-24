@@ -18,18 +18,32 @@ enum Appearance: String, CaseIterable {
     }
 }
 
+// MARK: - Clock menu items
+
+/// What a clock's menu item does: show this clock on one display, or on all of them if display is nil.
+private struct ClockChoice {
+    let clockID: String
+    let display: String?
+}
+
+private struct Display: Equatable {
+    let key: String
+    let name: String
+}
+
 // MARK: - App
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private static let clockKey = "clock"
     private static let showsNameKey = "showsName"
     private static let appearanceKey = "appearance"
 
     private let gallery: Gallery
-    private var selected: Clock
+    private var choices = ClockChoices()
+    private var displays: [Display] = []
     private var showsName: Bool
     private var appearance: Appearance
-    private var clockItems: [NSMenuItem] = []
+    private var clockItems: [NSMenuItem] = []       // every clock, including those in submenus
+    private var clockSection: [NSMenuItem] = []     // the menu's own items above the first separator
     private var appearanceItems: [NSMenuItem] = []
     private var statusItem: NSStatusItem!
     private var windowsByDisplay: [CGDirectDisplayID: WallpaperWindow] = [:]
@@ -40,7 +54,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     init(gallery: Gallery) {
         self.gallery = gallery
-        selected = gallery.clock(id: UserDefaults.standard.string(forKey: Self.clockKey))
         showsName = UserDefaults.standard.object(forKey: Self.showsNameKey) as? Bool ?? true
         appearance = UserDefaults.standard.string(forKey: Self.appearanceKey).flatMap(Appearance.init) ?? .system
         super.init()
@@ -68,12 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.button?.image = NSImage(systemSymbolName: "clock", accessibilityDescription: "Braun Wallpaper")
 
         let menu = NSMenu()
-        clockItems = gallery.clocks.map { clock in
-            let item = menu.addItem(withTitle: clock.title, action: #selector(chooseClock), keyEquivalent: "")
-            item.representedObject = clock.id
-            return item
-        }
-        menu.addItem(.separator())
+        menu.addItem(.separator()) // the clocks go above this, see buildClockSection
 
         let appearanceMenu = NSMenu()
         appearanceItems = Appearance.allCases.map { option in
@@ -97,8 +105,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         refreshMenuState()
     }
 
+    // With one display the clocks are listed directly in the menu. With more, each display gets a submenu.
+    private func buildClockSection() {
+        guard let menu = statusItem.menu else { return }
+        clockSection.forEach(menu.removeItem)
+        clockItems = []
+        if displays.count > 1 {
+            clockSection = [clockSubmenu("All Displays", display: nil)]
+                + displays.map { clockSubmenu($0.name, display: $0.key) }
+        } else {
+            clockSection = makeClockItems(display: nil)
+        }
+        for (index, item) in clockSection.enumerated() { menu.insertItem(item, at: index) }
+        refreshMenuState()
+    }
+
+    private func clockSubmenu(_ title: String, display: String?) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+        makeClockItems(display: display).forEach(submenu.addItem)
+        item.submenu = submenu
+        return item
+    }
+
+    private func makeClockItems(display: String?) -> [NSMenuItem] {
+        let items = gallery.clocks.map { clock in
+            let item = NSMenuItem(title: clock.title, action: #selector(chooseClock), keyEquivalent: "")
+            item.representedObject = ClockChoice(clockID: clock.id, display: display)
+            item.target = self
+            return item
+        }
+        clockItems += items
+        return items
+    }
+
+    /// The items for all displays are ticked only when every display shows that clock.
+    private func isShown(_ choice: ClockChoice) -> Bool {
+        let keys = choice.display.map { [$0] } ?? displays.map(\.key)
+        return !keys.isEmpty && keys.allSatisfy { clock(for: $0).id == choice.clockID }
+    }
+
     private func refreshMenuState() {
-        clockItems.forEach { $0.state = $0.representedObject as? String == selected.id ? .on : .off }
+        clockItems.forEach { $0.state = ($0.representedObject as? ClockChoice).map(isShown) == true ? .on : .off }
         appearanceItems.forEach { $0.state = $0.representedObject as? String == appearance.rawValue ? .on : .off }
         nameItem.state = showsName ? .on : .off
         toggleItem.title = visible ? "Hide Wallpaper" : "Show Wallpaper"
@@ -115,6 +163,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // The screen notification also fires for changes that don't affect the wallpaper (e.g. the Dock or
     // menu bar moving), so keep existing windows: recreating them reloads the page and flashes black.
     private func syncWindows() {
+        defer { syncDisplays() }
         var old = windowsByDisplay
         windowsByDisplay = [:]
         for screen in NSScreen.screens {
@@ -127,8 +176,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 windowsByDisplay[id] = window
             } else {
                 log.notice("display \(id, privacy: .public) added")
+                let clock = clock(for: screen.displayKey)
                 let window = WallpaperWindow(
-                    screen: screen, url: gallery.page(for: selected), name: selected.name, showsName: showsName)
+                    screen: screen, display: screen.displayKey, url: gallery.page(for: clock), name: clock.name,
+                    showsName: showsName)
                 window.appearance = appearance.nsAppearance
                 windowsByDisplay[id] = window
                 if visible { window.orderFront(nil) }
@@ -138,6 +189,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             log.notice("display \(id, privacy: .public) removed")
             window.close()
         }
+    }
+
+    // Rebuild the clock menu only when the displays really changed.
+    private func syncDisplays() {
+        let current = NSScreen.screens.map { Display(key: $0.displayKey, name: $0.localizedName) }
+        guard current != displays else { return }
+        displays = current
+        buildClockSection()
+    }
+
+    private func clock(for display: String) -> Clock {
+        gallery.clock(id: choices.clockID(for: display))
     }
 
     // MARK: Actions
@@ -165,15 +228,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func reload() {
-        windowsByDisplay.values.forEach { $0.load(gallery.page(for: selected), name: selected.name) }
+        windowsByDisplay.values.forEach(load)
+    }
+
+    private func load(_ window: WallpaperWindow) {
+        let clock = clock(for: window.display)
+        window.load(gallery.page(for: clock), name: clock.name)
     }
 
     @objc private func chooseClock(_ sender: NSMenuItem) {
-        let clock = gallery.clock(id: sender.representedObject as? String)
-        guard clock != selected else { return }
-        selected = clock
-        UserDefaults.standard.set(clock.id, forKey: Self.clockKey)
-        reload()
+        guard let choice = sender.representedObject as? ClockChoice else { return }
+        let before = windowsByDisplay.mapValues { clock(for: $0.display) }
+        if let display = choice.display {
+            choices.choose(choice.clockID, for: display)
+        } else if displays.count == 1 {
+            choices.chooseForOnly(choice.clockID, display: displays[0].key)
+        } else {
+            choices.chooseForAll(choice.clockID)
+        }
+        // Leave displays that already show the right clock alone: loading it again would flash.
+        for (id, window) in windowsByDisplay where before[id] != clock(for: window.display) { load(window) }
         refreshMenuState()
     }
 

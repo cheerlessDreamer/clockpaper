@@ -9,17 +9,26 @@ extension NSScreen {
     var displayID: CGDirectDisplayID? {
         (deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
     }
+
+    /// Identifies the physical display. Unlike displayID, it stays the same after a restart or replugging.
+    var displayKey: String {
+        guard let id = displayID else { return localizedName }
+        guard let uuid = CGDisplayCreateUUIDFromDisplayID(id)?.takeRetainedValue() else { return String(id) }
+        return CFUUIDCreateString(nil, uuid) as String
+    }
 }
 
 // MARK: - Wallpaper window (one per screen)
 
 final class WallpaperWindow: NSWindow, WKNavigationDelegate {
     let webView: WKWebView
+    let display: String // the display's lasting key
     private var url: URL
     private var name: String
     private var showsName: Bool
 
-    init(screen: NSScreen, url: URL, name: String, showsName: Bool) {
+    init(screen: NSScreen, display: String, url: URL, name: String, showsName: Bool) {
+        self.display = display
         self.url = url
         self.name = name
         self.showsName = showsName
