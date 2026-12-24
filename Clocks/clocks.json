@@ -5,5 +5,6 @@
   { "id": "aw10", "name": "AW 10" },
   { "id": "aw20", "name": "AW 20" },
   { "id": "aw20?plain", "name": "AW 20", "variant": "no numerals" },
+  { "id": "aw24", "name": "AW 24" },
   { "id": "phase2", "name": "phase 2" }
 ]
