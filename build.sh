@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 APP="BraunWallpaper.app"
 
 # Every clock in the manifest needs a page, so a typo fails here and not as a blank desktop.
-ids=$(plutil -convert json -o - Clocks/clocks.json | /usr/bin/grep -oE '"id":"[^"]+"' | cut -d'"' -f4)
+ids=$(plutil -convert json -o - Clocks/clocks.json | /usr/bin/grep -oE '"id":"[^"]+"' | cut -d'"' -f4 | cut -d'?' -f1)
 [[ -n "$ids" ]] || { echo "No clocks in Clocks/clocks.json" >&2; exit 1; }
 for id in ${(f)ids}; do
   [[ -f "Clocks/$id/index.html" ]] || { echo "Missing Clocks/$id/index.html" >&2; exit 1; }

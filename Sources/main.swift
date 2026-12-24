@@ -69,7 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let menu = NSMenu()
         clockItems = gallery.clocks.map { clock in
-            let item = menu.addItem(withTitle: clock.name, action: #selector(chooseClock), keyEquivalent: "")
+            let item = menu.addItem(withTitle: clock.title, action: #selector(chooseClock), keyEquivalent: "")
             item.representedObject = clock.id
             return item
         }
