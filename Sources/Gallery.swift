@@ -6,6 +6,7 @@ struct Clock: Decodable, Equatable {
     let id: String
     let name: String
     var variant: String?
+    var barometer: Bool?
 
     /// Tells variations apart in the menu. The name on the desktop is always just the model.
     var title: String { variant.map { "\(name), \($0)" } ?? name }

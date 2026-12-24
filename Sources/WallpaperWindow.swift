@@ -27,6 +27,14 @@ final class WallpaperWindow: NSWindow, WKNavigationDelegate {
     private var name: String
     private var showsName: Bool
 
+    /// Shown by pages with a barometer; others ignore it.
+    var pressure: Pressure? {
+        didSet { if pressure != oldValue { showPressure() } }
+    }
+    var isLoadingPressure = false {
+        didSet { if isLoadingPressure != oldValue { showPressure() } }
+    }
+
     init(screen: NSScreen, display: String, url: URL, name: String, showsName: Bool) {
         self.display = display
         self.url = url
@@ -89,6 +97,16 @@ final class WallpaperWindow: NSWindow, WKNavigationDelegate {
         showsName = shows
         installNameLabel() // so a later reload keeps the setting
         webView.evaluateJavaScript("document.getElementById('gallery-name').hidden = \(!shows)")
+    }
+
+    // This can run before the page's own script has, so the values are also left where that script looks for them.
+    private func showPressure() {
+        let values = pressure.map { "\($0.now), \($0.before)" } ?? "null, null"
+        webView.evaluateJavaScript("window.pressure = [\(values), \(isLoadingPressure)]; window.showPressure?.(...window.pressure)")
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        showPressure()
     }
 
     // The label is added by the app so every clock gets the same one. It uses the page's --text colour.

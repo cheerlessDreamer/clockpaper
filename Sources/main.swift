@@ -40,6 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let gallery: Gallery
     private var choices = ClockChoices()
     private var displays: [Display] = []
+    private let barometer = Barometer()
     private var showsName: Bool
     private var appearance: Appearance
     private var clockItems: [NSMenuItem] = []       // every clock, including those in submenus
@@ -51,6 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var toggleItem: NSMenuItem!
     private var nameItem: NSMenuItem!
     private var loginItem: NSMenuItem!
+    private var locationItem: NSMenuItem!
 
     init(gallery: Gallery) {
         self.gallery = gallery
@@ -66,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         activity = ProcessInfo.processInfo.beginActivity(
             options: .userInitiatedAllowingIdleSystemSleep,
             reason: "Animated clock wallpaper")
+        barometer.onChange = { [weak self] in self?.showPressure() }
         buildMenu()
         syncWindows()
 
@@ -92,6 +95,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return item
         }
         menu.addItem(withTitle: "Appearance", action: nil, keyEquivalent: "").submenu = appearanceMenu
+        locationItem = menu.addItem(
+            withTitle: "Allow Location for Barometer…", action: #selector(openLocationSettings), keyEquivalent: "")
         nameItem = menu.addItem(withTitle: "Show Name", action: #selector(toggleName), keyEquivalent: "")
         toggleItem = menu.addItem(withTitle: "Hide Wallpaper", action: #selector(toggleVisible), keyEquivalent: "h")
         menu.addItem(withTitle: "Reload", action: #selector(reload), keyEquivalent: "r")
@@ -148,6 +153,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func refreshMenuState() {
         clockItems.forEach { $0.state = ($0.representedObject as? ClockChoice).map(isShown) == true ? .on : .off }
         appearanceItems.forEach { $0.state = $0.representedObject as? String == appearance.rawValue ? .on : .off }
+        locationItem.isHidden = !barometer.isBlocked
         nameItem.state = showsName ? .on : .off
         toggleItem.title = visible ? "Hide Wallpaper" : "Show Wallpaper"
         loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
@@ -163,7 +169,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // The screen notification also fires for changes that don't affect the wallpaper (e.g. the Dock or
     // menu bar moving), so keep existing windows: recreating them reloads the page and flashes black.
     private func syncWindows() {
-        defer { syncDisplays() }
+        defer {
+            syncDisplays()
+            syncBarometer()
+        }
         var old = windowsByDisplay
         windowsByDisplay = [:]
         for screen in NSScreen.screens {
@@ -199,6 +208,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         buildClockSection()
     }
 
+    // The location and the weather service are only used while a barometer is showing.
+    private func syncBarometer() {
+        barometer.isActive = visible && windowsByDisplay.values.contains { clock(for: $0.display).barometer == true }
+        showPressure()
+    }
+
+    private func showPressure() {
+        for window in windowsByDisplay.values {
+            window.pressure = barometer.pressure
+            window.isLoadingPressure = barometer.isLoading
+        }
+        refreshMenuState()
+    }
+
     private func clock(for display: String) -> Clock {
         gallery.clock(id: choices.clockID(for: display))
     }
@@ -208,6 +231,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func toggleVisible() {
         visible.toggle()
         windowsByDisplay.values.forEach { visible ? $0.orderFront(nil) : $0.orderOut(nil) }
+        syncBarometer()
         refreshMenuState()
     }
 
@@ -229,6 +253,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func reload() {
         windowsByDisplay.values.forEach(load)
+        barometer.refresh()
     }
 
     private func load(_ window: WallpaperWindow) {
@@ -248,7 +273,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // Leave displays that already show the right clock alone: loading it again would flash.
         for (id, window) in windowsByDisplay where before[id] != clock(for: window.display) { load(window) }
+        syncBarometer()
         refreshMenuState()
+    }
+
+    @objc private func openLocationSettings() {
+        guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices")
+        else { return }
+        NSWorkspace.shared.open(url)
     }
 
     @objc private func toggleLogin() {

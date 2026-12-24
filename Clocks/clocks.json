@@ -2,6 +2,7 @@
   { "id": "ab1", "name": "AB 1" },
   { "id": "ab2", "name": "AB 2" },
   { "id": "ab11", "name": "AB 11" },
+  { "id": "abw21", "name": "ABW 21", "barometer": true },
   { "id": "aw10", "name": "AW 10" },
   { "id": "aw20", "name": "AW 20" },
   { "id": "aw20?plain", "name": "AW 20", "variant": "no numerals" },

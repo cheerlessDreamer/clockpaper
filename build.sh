@@ -29,12 +29,14 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
+  <key>NSLocationUsageDescription</key><string>The ABW 21 barometer shows the air pressure where you are. Your approximate location, to about 10 km, is sent to the Open-Meteo weather service.</string>
+  <key>NSLocationWhenInUseUsageDescription</key><string>The ABW 21 barometer shows the air pressure where you are. Your approximate location, to about 10 km, is sent to the Open-Meteo weather service.</string>
 </dict>
 </plist>
 PLIST
 
 swiftc -O -target "$(uname -m)-apple-macos13.0" \
-  -framework AppKit -framework WebKit -framework ServiceManagement \
+  -framework AppKit -framework WebKit -framework ServiceManagement -framework CoreLocation \
   Sources/*.swift -o "$APP/Contents/MacOS/BraunWallpaper"
 
 cp -R Clocks "$APP/Contents/Resources/"
