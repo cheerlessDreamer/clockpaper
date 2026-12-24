@@ -102,13 +102,13 @@ function watchDensity() {                 // the display's density can change un
 addEventListener("resize", align);
 watchDensity();
 
-// The date is printed on a disc behind the dial. From 23:45 the disc turns steadily, bringing tomorrow's date
+// The date is printed on a disc behind the dial. From 23:30 the disc turns steadily, bringing tomorrow's date
 // down into the window by midnight. STEP_DATE is the angle between two dates, matching #Tomorrow's.
 const STEP_DATE = 13;
 const print = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
 function drawDate(now) {
   const minutes = now.getHours() * 60 + now.getMinutes() + (now.getSeconds() + now.getMilliseconds() / 1000) / 60;
-  const turned = Math.max(0, (minutes - 1425) / 15);     // 0 until 23:45, reaching 1 at midnight
+  const turned = Math.max(0, (minutes - 1410) / 30);     // 0 until 23:30, reaching 1 at midnight
   print("Date", String(now.getDate()));
   print("Tomorrow", turned ? String(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getDate()) : "");
   $("Disc").setAttribute("transform", `rotate(${(turned * STEP_DATE).toFixed(3)})`);
