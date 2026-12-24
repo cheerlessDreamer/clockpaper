@@ -61,11 +61,11 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 const pad = (n) => String(n).padStart(2, "0");
 
 // Each card: position, width, and how far the numerals' baseline sits below the hinge. The time straddles the
-// hinge; the date is printed on the upper leaf only, as on the original. The minutes are notched for the spindle.
+// hinge; the date is printed on the upper leaf only, in wider figures, as on the original. The minutes are notched for the spindle.
 const CARDS = {
   hour:   { x: 576,  w: 318, base: 103, win: [546, 768],  delay: 30 },
   minute: { x: 933,  w: 357, base: 103, win: [546, 768],  delay: 0, notch: 36 },
-  date:   { x: 1458, w: 210, base: -12, win: [1437, 285], delay: 60 },
+  date:   { x: 1458, w: 210, base: -12, win: [1437, 285], delay: 60, stretch: 1.14 },
 };
 
 // A leaf is a thin plate hinged at its foot. Once it slips off the retaining tab gravity alone tips it over:
@@ -121,7 +121,7 @@ function build(name, c) {
     el.className = `half ${side}${leaf ? " leaf" : ""}`;
     el.style.cssText = `top:${top ? 0 : u(LEAF + GAP)};height:${u(LEAF - GAP)}`;
     el.innerHTML = `<svg viewBox="0 0 ${c.w} ${2 * LEAF}" style="top:${top ? 0 : u(-LEAF - GAP)};height:${u(2 * LEAF)}">` +
-      outline.replace("KIND", "line flap solid") + `<g clip-path="url(#${top ? "upper" : "lower"})"><text transform="translate(${mid} ${LEAF + c.base}) scale(.92 1)"></text></g>` +
+      outline.replace("KIND", "line flap solid") + `<g clip-path="url(#${top ? "upper" : "lower"})"><text transform="translate(${mid} ${LEAF + c.base}) scale(${c.stretch ?? .92} 1)"></text></g>` +
       outline.replace("KIND", "shade") + `</svg>`;
     return { el, text: el.querySelector("text"), shade: el.querySelector(".shade") };
   };
