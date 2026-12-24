@@ -26,7 +26,8 @@ struct Gallery {
     func page(for clock: Clock) -> URL {
         let parts = clock.id.split(separator: "?", maxSplits: 1).map(String.init)
         let file = root.appendingPathComponent(parts[0]).appendingPathComponent("index.html")
-        guard parts.count == 2, var address = URLComponents(url: file, resolvingAgainstBaseURL: false) else { return file }
+        // The bundle's address is relative, so resolve it: without its base it is no longer a file address.
+        guard parts.count == 2, var address = URLComponents(url: file, resolvingAgainstBaseURL: true) else { return file }
         address.query = parts[1]
         return address.url ?? file
     }
