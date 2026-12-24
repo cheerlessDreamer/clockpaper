@@ -9,7 +9,7 @@ svg{position:absolute;width:420px;height:420px;overflow:visible;fill:var(--print
 #Fade stop{stop-color:var(--print)}
 .plain #Numbers{display:none}
 #Chevron{fill:var(--date)}
-#Date{font:24.4px "Helvetica Neue",Helvetica,sans-serif;text-anchor:middle}
+#Disc{font:24.4px "Helvetica Neue",Helvetica,sans-serif;text-anchor:middle}
 #Second{fill:var(--second)}
 </style></head><body>
 <!-- One unit is one pixel and the dial's centre is 0,0. Proportions follow the AW 20's front; the logotype is the AB 2's. -->
@@ -49,7 +49,8 @@ svg{position:absolute;width:420px;height:420px;overflow:visible;fill:var(--print
   </g>
   <path class="line" d="M106 -17H159V17H106"/>
   <path id="Chevron" d="M96 -17.5H105.5L115 0L105.5 17.5H96L105.5 0Z"/>
-  <text id="Date" x="134.5" y="8.5"></text>
+  <clipPath id="Window"><rect x="106" y="-17" width="53" height="34"/></clipPath>
+  <g clip-path="url(#Window)"><g id="Disc"><text id="Date" x="134.5" y="8.5"></text><text id="Tomorrow" x="134.5" y="8.5" transform="rotate(-13)"></text></g></g>
   <g id="Hands">
     <g id="Hour"><rect x="-5" y="-111" width="10" height="111"/></g>
     <g id="Minute"><rect x="-3.5" y="-163" width="7" height="163"/></g>
@@ -101,6 +102,18 @@ function watchDensity() {                 // the display's density can change un
 addEventListener("resize", align);
 watchDensity();
 
+// The date is printed on a disc behind the dial. From 23:45 the disc turns steadily, bringing tomorrow's date
+// down into the window by midnight. STEP_DATE is the angle between two dates, matching #Tomorrow's.
+const STEP_DATE = 13;
+const print = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+function drawDate(now) {
+  const minutes = now.getHours() * 60 + now.getMinutes() + (now.getSeconds() + now.getMilliseconds() / 1000) / 60;
+  const turned = Math.max(0, (minutes - 1425) / 15);     // 0 until 23:45, reaching 1 at midnight
+  print("Date", String(now.getDate()));
+  print("Tomorrow", turned ? String(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getDate()) : "");
+  $("Disc").setAttribute("transform", `rotate(${(turned * STEP_DATE).toFixed(3)})`);
+}
+
 function draw() {
   const now = new Date();
   const sec = now.getSeconds() - 1 + (still.matches ? 1 : stepShape(now.getMilliseconds() / 1000));
@@ -108,8 +121,7 @@ function draw() {
   turn("second", sec * 6);
   turn("minute", min * 6);
   turn("hour", ((now.getHours() % 12) + min / 60) * 30);
-  const date = String(now.getDate());
-  if ($("Date").textContent !== date) $("Date").textContent = date;
+  drawDate(now);
 }
 function frame() { draw(); if (!document.hidden && !still.matches) requestAnimationFrame(frame); }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !still.matches) frame(); });
