@@ -1,0 +1,236 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Braun phase 2</title><style>
+/* Drawn from front-on photos of a type 4925. One unit (--u) is a third of a pixel and every edge sits on a
+   multiple of three, so all lines fall on whole pixels. Lines are 1px, as on the AB 2. */
+:root{--page:#141413;--text:#8f8e89;--print:#f4f4f1;--shade:rgba(0,0,0,1);--u:calc(min(600px,80vw)/1800)}
+@media (prefers-color-scheme:light){:root{--page:#d8d8d5;--text:#6b6a66;--print:#1d1d1b;--shade:rgba(0,0,0,.35)}}
+html,body{margin:0;height:100%;background:var(--page);overflow:hidden}
+body{display:grid;place-items:center}
+main{position:relative;width:calc(var(--u)*1800);height:calc(var(--u)*801)}
+svg{position:absolute;display:block;overflow:visible}
+main>svg{inset:0;width:100%;height:100%}
+.line{fill:none;stroke:var(--print);stroke-width:1;vector-effect:non-scaling-stroke}
+/* The flaps' outlines stay in the background. A mixed colour, not opacity, so overlapping flaps don't add up. */
+.flap{stroke:color-mix(in srgb,var(--print) 30%,var(--page))}
+.solid{fill:var(--page)}
+.ink{fill:var(--print)}
+.window,.cell,.half{position:absolute}
+.window{overflow:hidden;border-radius:calc(var(--u)*18)}
+.half{left:0;width:100%}
+.half svg{left:0;width:100%}
+.top{top:0;transform-origin:50% 100%}
+.bottom{transform-origin:50% 0}
+/* Helvetica Neue Medium, narrowed 8% in the markup to match the stem and width of the printed numerals. */
+.half text{font:500 290px "Helvetica Neue",Helvetica,sans-serif;letter-spacing:-.03em;text-anchor:middle;fill:var(--print)}
+.date .half text{font-size:145px}
+.shade{fill:var(--shade);opacity:0}
+.leaf{visibility:hidden}
+</style></head><body><main role="img" aria-label="Braun phase 2 flip clock showing the current time and date">
+<svg viewBox="39 21 1800 801" aria-hidden="true">
+  <defs>
+    <clipPath id="upper"><rect x="-50" y="0" width="500" height="205.5"/></clipPath>
+    <clipPath id="lower"><rect x="-50" y="208.5" width="500" height="205.5"/></clipPath>
+  </defs>
+  <path class="line" d="M135 783 L150 813 Q158 828 177 828 H1668 Q1686 828 1695 813 L1710 783"/>
+  <path class="line" d="M1779 234 H1812 Q1833 234 1833 255 V564 Q1833 585 1812 585 H1779"/>
+  <path class="line" d="M1833 342 H1851 Q1863 342 1863 354 V465 Q1863 477 1851 477 H1833"/>
+  <!-- Knurling: ridges round a cylinder, so they close up towards the top and bottom. -->
+  <path class="line" d="M1786.5 240H1825.5M1786.5 246H1825.5M1786.5 252H1825.5M1786.5 261H1825.5M1786.5 270H1825.5M1786.5 279H1825.5M1786.5 291H1825.5M1786.5 303H1825.5M1786.5 315H1825.5M1786.5 327H1825.5M1786.5 342H1825.5M1786.5 357H1825.5M1786.5 372H1825.5M1786.5 387H1825.5M1786.5 402H1825.5M1786.5 417H1825.5M1786.5 432H1825.5M1786.5 447H1825.5M1786.5 462H1825.5M1786.5 477H1825.5M1786.5 492H1825.5M1786.5 504H1825.5M1786.5 516H1825.5M1786.5 528H1825.5M1786.5 540H1825.5M1786.5 549H1825.5M1786.5 558H1825.5M1786.5 567H1825.5M1786.5 573H1825.5M1786.5 579H1825.5"/>
+  <path class="line" d="M1840.5 351H1855.5M1840.5 360H1855.5M1840.5 372H1855.5M1840.5 387H1855.5M1840.5 402H1855.5M1840.5 417H1855.5M1840.5 432H1855.5M1840.5 447H1855.5M1840.5 459H1855.5M1840.5 468H1855.5"/>
+  <rect class="line solid" x="75" y="33" width="1704" height="750" rx="46"/>
+  <rect class="line" x="99" y="57" width="1656" height="702" rx="26"/>
+  <g class="ink" transform="translate(258 365.500) scale(2.33) translate(-299.337 -209.300)">
+    <path d="M331.21,228.837h-2.591c-.055,0-.1-.045-.1-.1l-.006-6.808c0-.055-.045-.1-.1-.1h-3.437c-.055,0-.1.045-.1.1l.007,6.808c0,.055-.045.1-.1.1h-2.619c-.055,0-.1-.045-.1-.1l.006-19.474c0-1.446,1.051-2.637,2.497-2.819h4.221c1.438.153,2.53,1.345,2.53,2.791l-.006,19.502c0,.055-.045.1-.1.1ZM328.412,219.03c.055,0,.1-.045.1-.1v-9.019c-.02-.362-.305-.669-.673-.67l-2.251-.004c-.398,0-.706.293-.713.701v8.994c0,.055.045.1.1.1l3.437-.002Z"/>
+    <path d="M305.445,228.832l-5.697.004c-.055,0-.1-.045-.1-.1v-16.619c0-.055.045-.1.1-.1l5.577.019c1.534.002,2.75,1.279,2.75,2.8v3.236c.001.897-.344,1.723-1.03,2.286-.047.038-.048.104-.001.143.626.521,1.017,1.247,1.019,2.053l.009,3.517c-.032,1.487-1.168,2.638-2.627,2.761ZM305.268,218.287v-3.35c0-.055-.045-.1-.1-.1l-2.6-.003c-.055,0-.1.045-.1.1v3.997c0,.055.045.1.1.1h1.983c.412-.001.73-.322.716-.744ZM305.268,225.363v-2.865c-.026-.369-.31-.667-.689-.667h-2.011c-.055-.001-.1.044-.1.099v3.992c0,.055.045.1.1.1l2.068-.007c.342-.001.605-.317.631-.651Z"/>
+    <path d="M319.171,228.837h-2.591c-.055,0-.1-.045-.1-.1l-.009-6.179c0-.399-.288-.727-.699-.728l-1.996-.002c-.055,0-.1.045-.1.1l-.011,6.809c0,.055-.045.1-.1.1h-2.595c-.055,0-.1-.045-.1-.1v-16.604c0-.055.045-.1.1-.1l5.55.003c1.491,0,2.695,1.209,2.754,2.687l-.006,3.576c-.001.815-.412,1.547-1.014,2.058-.046.039-.046.105,0,.143.608.518,1.013,1.248,1.014,2.056l.005,6.18c0,.055-.045.1-.1.1ZM316.47,218.288v-2.775c-.016-.358-.294-.675-.668-.675h-2.027c-.055-.001-.1.044-.1.099v3.995c0,.055.045.1.1.1l1.999-.003c.401,0,.708-.334.696-.74Z"/>
+    <path d="M339.9,228.83h-3.167c-1.461-.118-2.609-1.298-2.622-2.788v-13.911c0-.055.045-.1.1-.1h2.608c.055,0,.1.044.1.099v13.237c.025.348.297.649.649.649h1.496c.363,0,.637-.317.648-.677v-13.208c0-.055.045-.1.1-.1h2.606c.055,0,.1.046.1.101v13.882c.004,1.497-1.149,2.699-2.618,2.817Z"/>
+    <path d="M353.597,228.837h-2.591c-.055,0-.1-.045-.1-.1l.009-13.221c0-.361-.307-.675-.655-.675l-1.472-.002c-.355,0-.67.304-.671.679l-.003,13.22c0,.055-.045.1-.1.1h-2.591c-.055,0-.1-.045-.1-.1l.003-14.01c.001-1.484,1.29-2.692,2.74-2.692h2.887c1.381-.001,2.526,1.026,2.744,2.39v14.312c0,.055-.044.1-.1.1Z"/>
+  </g>
+</svg>
+<div id="windows"></div>
+<svg viewBox="39 21 1800 801" aria-hidden="true">
+  <rect class="line" x="546" y="183" width="768" height="438" rx="18"/>
+  <rect class="line" x="1437" y="183" width="285" height="438" rx="18"/>
+</svg>
+</main><script type="module">
+const LEAF = 207, SPLIT = 432, GAP = 3;   // leaf height, average height of the hinge line, half the gap between leaves
+// The drum never stops turning, so a leaf rides down by TRAVEL over its minute, hour or day. At the
+// bottom of that ride its top edge slips free of the retaining tab (left out of the drawing) and it falls.
+const TRAVEL = 18;
+const TOP = SPLIT - LEAF - TRAVEL / 2;
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const pad = (n) => String(n).padStart(2, "0");
+
+// Each card: position, width, and how far the numerals' baseline sits below the hinge. The time straddles the
+// hinge; the date is printed on the upper leaf only, as on the original. The minutes are notched for the spindle.
+const CARDS = {
+  hour:   { x: 576,  w: 318, base: 103, win: [546, 768],  delay: 30 },
+  minute: { x: 933,  w: 357, base: 103, win: [546, 768],  delay: 0, notch: 36 },
+  date:   { x: 1458, w: 210, base: -12, win: [1437, 285], delay: 60 },
+};
+
+// A leaf is a thin plate hinged at its foot. Once it slips off the retaining tab gravity alone tips it over:
+//   angle'' = omega² · sin(angle)     0° = standing, 180° = hanging against the stack below
+// so it hesitates, runs away and hits hard. Each hit returns `bounce` of the speed, and the swing back is the
+// same equation, which gives the small double tap a real leaf makes.
+// A real 16 mm leaf has omega ≈ 30 and falls in about an eighth of a second. 48 is well over
+// that: at true speed it looks slow on a screen. Raise omega for snappier; raise bounce for livelier; lean is the starting angle.
+const FALL = { omega: 48, bounce: 0.1, lean: 10 };
+const PATH = (() => {                     // angle in degrees for every millisecond of the fall
+  const { omega, bounce, lean } = FALL, dt = 0.0001, out = [];
+  let a = (lean * Math.PI) / 180, v = 0;
+  for (let i = 0; i < 20000; i++) {
+    if (i % 10 === 0) out.push((a * 180) / Math.PI);
+    v += omega * omega * Math.sin(a) * dt;
+    a += v * dt;
+    if (a >= Math.PI) {
+      a = Math.PI; v *= -bounce;
+      if (-v < 0.03 * omega) break;       // too small to see
+    }
+  }
+  out.push(180);
+  return out;
+})();
+
+const shape = (w, n, top) => {            // one leaf, hinge edge at GAP from the middle of the card
+  const h = LEAF - GAP, r = 8, c = n ? 75 : 0;
+  const left = n ? `V${h - c} L${n} ${h - c + n} V${h}` : `V${h}`;
+  const d = `M0 ${r} ${left} H${w} V${r} Q${w} 0 ${w - r} 0 H${r} Q0 0 0 ${r} Z`;
+  return `<path class="KIND" d="${d}"${top ? "" : ` transform="translate(0 ${2 * LEAF}) scale(1 -1)"`}/>`;
+};
+
+const u = (n) => `calc(var(--u)*${n})`;
+const windows = document.getElementById("windows");
+const frames = new Map();
+function build(name, c) {
+  const [wx, ww] = c.win;
+  if (!frames.has(wx)) {
+    const el = document.createElement("div");
+    el.className = "window";
+    el.style.cssText = `left:${u(wx - 39)};top:${u(183 - 21)};width:${u(ww)};height:${u(438)}`;
+    windows.append(el);
+    frames.set(wx, el);
+  }
+  const cell = document.createElement("div");
+  cell.className = `cell ${name}`;
+  cell.style.cssText = `left:${u(c.x - wx)};top:${u(TOP - 183)};width:${u(c.w)};height:${u(2 * LEAF)}`;
+  // The notch makes the minute leaf lopsided, so its numerals centre on what is left.
+  const mid = (c.w + (c.notch ?? 0)) / 2;
+  const half = (side, leaf) => {
+    const top = side === "top", outline = shape(c.w, c.notch ?? 0, top);
+    const el = document.createElement("div");
+    el.className = `half ${side}${leaf ? " leaf" : ""}`;
+    el.style.cssText = `top:${top ? 0 : u(LEAF + GAP)};height:${u(LEAF - GAP)}`;
+    el.innerHTML = `<svg viewBox="0 0 ${c.w} ${2 * LEAF}" style="top:${top ? 0 : u(-LEAF - GAP)};height:${u(2 * LEAF)}">` +
+      outline.replace("KIND", "line flap solid") + `<g clip-path="url(#${top ? "upper" : "lower"})"><text transform="translate(${mid} ${LEAF + c.base}) scale(.92 1)"></text></g>` +
+      outline.replace("KIND", "shade") + `</svg>`;
+    return { el, text: el.querySelector("text"), shade: el.querySelector(".shade") };
+  };
+  // The next leaf waits at the top. More of it shows as the front leaf sinks, and it is already in place when that falls.
+  const next = half("top");
+  const parts = { above: half("top"), below: half("bottom"), front: half("top", true), back: half("bottom", true) };
+  cell.append(next.el, parts.above.el, parts.below.el, parts.front.el, parts.back.el);
+  frames.get(wx).append(cell);
+  return { ...parts, next, delay: c.delay, value: null, start: null, sunk: 0 };
+}
+const cards = Object.fromEntries(Object.entries(CARDS).map(([n, c]) => [n, build(n, c)]));
+
+// Whole device pixels keep the hairlines crisp while they creep.
+const unit = () => windows.parentElement.clientWidth / 1800;
+const snap = (n) => Math.round(n * unit() * devicePixelRatio) / devicePixelRatio;
+const lower = (half, n) => { half.el.style.transform = `translateY(${snap(n)}px)`; };
+function sink(card, progress) {
+  card.sunk = progress * TRAVEL;
+  lower(card.above, card.sunk);
+  lower(card.below, card.sunk);
+}
+
+function settle(card) {
+  for (const p of ["above", "below"]) { card[p].text.textContent = card.value; card[p].shade.style.opacity = 0; }
+  for (const leaf of [card.front, card.back]) {
+    leaf.el.style.visibility = "hidden";
+    leaf.el.style.transform = "none";     // a 3D transform keeps a layer alive even when hidden
+  }
+  card.start = null;
+  sink(card, 0);
+}
+function pose(card, deg) {
+  const front = deg < 90, lift = Math.sin((deg * Math.PI) / 180);
+  const seen = front ? card.front : card.back;
+  (front ? card.back : card.front).el.style.visibility = "hidden";
+  seen.el.style.visibility = "visible";
+  // The leaf falls from where the old numerals had sunk to, and lands where the new ones start.
+  const y = snap(card.sunk * (1 - deg / 180));
+  seen.el.style.transform = `translateY(${y}px) perspective(${u(2400)}) rotateX(${(front ? -deg : 180 - deg).toFixed(2)}deg)`;
+  seen.shade.style.opacity = (front ? 0.4 : 0.15) * lift;   // light comes from above
+  card.below.shade.style.opacity = 0.35 * lift;             // the leaf's shadow on the stack
+}
+function change(card, value) {
+  if (card.value === value) return;
+  if (card.start !== null) settle(card);
+  const old = card.value;
+  card.value = value;
+  if (old === null || still.matches || document.hidden) return settle(card);
+  card.front.text.textContent = card.below.text.textContent = old;
+  card.back.text.textContent = value;
+  card.start = performance.now() + card.delay;
+  card.fresh = true;
+  run();
+}
+
+// Frames are only drawn while a leaf is moving. The rest of the minute costs nothing.
+let running = false;
+function run() { if (!running) { running = true; requestAnimationFrame(frame); } }
+function frame() {
+  const now = performance.now();
+  let busy = false;
+  for (const card of Object.values(cards)) {
+    if (card.start === null) continue;
+    const t = now - card.start;
+    if (t >= PATH.length - 1) { settle(card); continue; }
+    busy = true;
+    if (t < 0) continue;
+    if (card.fresh) {
+      card.fresh = false;
+      card.above.text.textContent = card.value;
+      lower(card.above, 0);
+    }
+    const i = Math.floor(t);
+    pose(card, PATH[i] + (PATH[i + 1] - PATH[i]) * (t - i));
+  }
+  if (busy) requestAnimationFrame(frame); else running = false;
+}
+
+const time = () => new Date();
+
+// Plain centring can leave the drawing between pixels, so place it on a whole one. A 1px line straddles its edge:
+// on a standard-density screen the edge has to sit on half a pixel for the line to fill exactly one. That half
+// goes into each drawing's viewBox. Moving the element instead makes WebKit resample its layer, which blurs it.
+const stage = document.querySelector("main");
+const drawings = [...stage.querySelectorAll("svg")].map((el) => [el, el.getAttribute("viewBox").split(" ").map(Number)]);
+function align() {
+  stage.style.position = "absolute";
+  stage.style.left = `${Math.round((innerWidth - stage.offsetWidth) / 2)}px`;
+  stage.style.top = `${Math.round((innerHeight - stage.offsetHeight) / 2)}px`;
+  const half = devicePixelRatio === 1 ? 0.5 / unit() : 0;
+  for (const [el, [x, y, w, h]] of drawings) el.setAttribute("viewBox", `${x - half} ${y - half} ${w} ${h}`);
+}
+function watchDensity() {                 // the display's density can change under a page that stays open
+  align();
+  matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener("change", watchDensity, { once: true });
+}
+addEventListener("resize", align);
+watchDensity();
+
+function tick() {
+  const d = time();
+  change(cards.minute, pad(d.getMinutes()));
+  change(cards.hour, String(d.getHours()));
+  change(cards.date, String(d.getDate()));
+  const minute = (d.getSeconds() + d.getMilliseconds() / 1000) / 60;
+  const hour = (d.getMinutes() + minute) / 60, day = (d.getHours() + hour) / 24;
+  for (const [name, progress] of Object.entries({ minute, hour, date: day }))
+    if (cards[name].start === null) sink(cards[name], progress);
+  setTimeout(tick, 1005 - (Date.now() % 1000));
+}
+tick();
+</script></body></html>

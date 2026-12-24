@@ -41,6 +41,8 @@ svg:focus-visible{outline:1px solid var(--text);outline-offset:8px}
 :root[data-wire]{--page:#141413;--text:#8f8e89;--print:#f4f4f1;--hands:#f4f4f1;--hand-shadow:rgba(0,0,0,.55)}
 @media (prefers-color-scheme:light){:root[data-wire]{--page:#d8d8d5;--text:#6b6a66;--print:#1d1d1b;--hands:#1d1d1b;--hand-shadow:rgba(0,0,0,.22)}}
 [data-wire] #Body path{fill:none;stroke:var(--print);stroke-width:1;vector-effect:non-scaling-stroke}
+/* The second body path is an outlined copy of the first; stroking both would treble the line. */
+[data-wire] #Body path+path{display:none}
 [data-wire] #Dial,[data-wire] .ab-glass,[data-wire] .ab-wall,[data-wire] .ab-wall-edge{fill:none;stroke:none}
 [data-wire] .ab-rim,[data-wire] .ab-wall-inner{stroke:var(--print);stroke-opacity:1;stroke-width:1;vector-effect:non-scaling-stroke}
 [data-wire] #Alarm>:not(#Tip){fill:var(--page);stroke:var(--print);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -75,7 +77,7 @@ svg:focus-visible{outline:1px solid var(--text);outline-offset:8px}
   <g id="AB2">
     <g id="AB2-2" data-name="AB2">
       <g id="Body">
-        <path class="cls-2" d="M611.949,811.447c-17.336,0-31.439-14.104-31.439-31.44v-123.15c0-13.647-11.12-24.751-24.789-24.751-4.733,0-9.392,1.401-13.471,4.054-64.256,41.771-138.908,63.849-215.889,63.849s-151.633-22.078-215.889-63.849c-4.079-2.652-8.737-4.054-13.471-4.054-13.669,0-24.789,11.104-24.789,24.751v123.15c0,17.336-14.104,31.44-31.44,31.44h-8.833c-17.336,0-31.44-14.104-31.44-31.44v-451.51c0-43.929,8.643-86.679,25.687-127.062,16.466-39.013,40.008-74.114,69.972-104.327,29.995-30.244,64.857-54.008,103.619-70.63C239.972,9.24,282.576.5,326.404.5c.682,0,1.393.002,2.075.006,86.596.551,167.92,34.691,228.993,96.131,61.1,61.467,94.749,143.05,94.749,229.722v453.646c0,17.336-14.104,31.44-31.44,31.44h-8.832Z"/>
+        <path class="cls-2" d="M611.949,812.038c-17.011,0-31.114-14.104-31.114-31.44v-123.741c0-13.647-11.445-24.751-25.114-24.751-4.733,0-9.392,1.401-13.471,4.054-64.256,41.771-138.908,63.849-215.889,63.849s-151.633-22.078-215.889-63.849c-4.079-2.652-8.737-4.054-13.471-4.054-13.669,0-25.114,11.104-25.114,24.751v123.741c0,17.336-13.779,31.44-31.115,31.44h-8.833c-17.336,0-31.44-14.104-31.44-31.44v-452.101c0-43.929,8.643-86.679,25.687-127.062,16.466-39.013,40.008-74.114,69.972-104.327,29.995-30.244,64.857-54.008,103.619-70.63C239.972,9.24,282.576.5,326.404.5c.682,0,1.393.002,2.075.006,86.596.551,167.92,34.691,228.993,96.131,61.1,61.467,94.749,143.05,94.749,229.722v454.237c0,17.336-14.104,31.44-31.44,31.44h-8.832Z"/>
         <path d="M326.404,1c.681,0,1.39.002,2.071.007,43.696.278,86.057,9.075,125.903,26.146,38.507,16.497,73.073,39.994,102.739,69.838,29.674,29.852,52.966,64.569,69.229,103.184,16.837,39.979,25.374,82.434,25.374,126.186v453.647c0,17.06-13.88,30.94-30.94,30.94h-8.832c-17.06,0-30.94-13.88-30.94-30.94v-123.151c0-13.924-11.345-25.251-25.289-25.251-4.831,0-9.583,1.43-13.743,4.134-64.175,41.718-138.734,63.769-215.616,63.769s-151.441-22.051-215.616-63.769c-4.16-2.704-8.913-4.134-13.743-4.134-13.945,0-25.289,11.328-25.289,25.251v123.151c0,17.06-13.88,30.94-30.94,30.94h-8.832c-17.06,0-30.94-13.88-30.94-30.94v-451.511c0-43.862,8.629-86.547,25.648-126.868,16.441-38.954,39.948-74.001,69.866-104.169,29.95-30.199,64.759-53.926,103.461-70.523C240.107,9.726,282.644,1,326.404,1h0ZM326.404,0C146.676,0,0,148.515,0,328.496v451.511c0,17.64,14.3,31.94,31.94,31.94h8.832c17.64,0,31.94-14.3,31.94-31.94v-123.151c0-14.241,11.677-24.251,24.289-24.251,4.44,0,8.995,1.24,13.198,3.972,62.205,40.438,136.439,63.931,216.161,63.931s153.956-23.493,216.161-63.931c4.202-2.732,8.759-3.972,13.198-3.972,12.613,0,24.289,10.009,24.289,24.251v123.151c0,17.64,14.3,31.94,31.94,31.94h8.832c17.64,0,31.94-14.3,31.94-31.94v-453.647C652.721,146.824,507.75,1.148,328.482.007c-.684-.004-1.395-.007-2.078-.007h0Z"/>
       </g><path id="Dial" d="M20.906999999999982,326.36a305.454,305.454 0 1,1 610.908,0a305.454,305.454 0 1,1 -610.908,0Z"/>
       
@@ -246,6 +248,25 @@ const turn = (name, deg) => {
   const [cx, cy] = DATA.pivots[name];
   hands[name].setAttribute("transform", `rotate(${deg.toFixed(3)} ${cx} ${cy})`);
 };
+
+// Keep the straight lines sharp. At this scale the body, the feet and the alarm hand all sit a whole number of
+// pixels from the dial's centre, so it is enough to put the centre on a pixel. A 1px line straddles its edge: on a
+// standard-density screen the edge has to sit on half a pixel for the line to fill exactly one.
+const stage = document.querySelector("main"), drawing = document.getElementById("Layer_2");
+function align() {
+  const [cx, cy] = DATA.pivots.hour, scale = 0.64446, half = devicePixelRatio === 1 ? 0.5 : 0;
+  drawing.setAttribute("viewBox",
+    [cx - (210 + half) / scale, cy - (210 + half) / scale, 420 / scale, 522 / scale].join(" "));
+  stage.style.position = "absolute";
+  stage.style.left = `${Math.round((innerWidth - stage.offsetWidth) / 2)}px`;
+  stage.style.top = `${Math.round((innerHeight - stage.offsetHeight) / 2)}px`;
+}
+function watchDensity() {                 // the display's density can change under a page that stays open
+  align();
+  matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener("change", watchDensity, { once: true });
+}
+addEventListener("resize", align);
+watchDensity();
 
 let shown = "";
 function draw() {

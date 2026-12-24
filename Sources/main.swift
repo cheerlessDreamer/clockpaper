@@ -1,16 +1,36 @@
 import AppKit
 import ServiceManagement
 
+// MARK: - Appearance
+
+enum Appearance: String, CaseIterable {
+    case system, light, dark
+
+    var title: String { rawValue.capitalized }
+
+    /// nil follows the system setting.
+    var nsAppearance: NSAppearance? {
+        switch self {
+        case .system: return nil
+        case .light: return NSAppearance(named: .aqua)
+        case .dark: return NSAppearance(named: .darkAqua)
+        }
+    }
+}
+
 // MARK: - App
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private static let clockKey = "clock"
     private static let showsNameKey = "showsName"
+    private static let appearanceKey = "appearance"
 
     private let gallery: Gallery
     private var selected: Clock
     private var showsName: Bool
+    private var appearance: Appearance
     private var clockItems: [NSMenuItem] = []
+    private var appearanceItems: [NSMenuItem] = []
     private var statusItem: NSStatusItem!
     private var windowsByDisplay: [CGDirectDisplayID: WallpaperWindow] = [:]
     private var visible = true
@@ -22,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.gallery = gallery
         selected = gallery.clock(id: UserDefaults.standard.string(forKey: Self.clockKey))
         showsName = UserDefaults.standard.object(forKey: Self.showsNameKey) as? Bool ?? true
+        appearance = UserDefaults.standard.string(forKey: Self.appearanceKey).flatMap(Appearance.init) ?? .system
         super.init()
     }
 
@@ -54,6 +75,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         menu.addItem(.separator())
 
+        let appearanceMenu = NSMenu()
+        appearanceItems = Appearance.allCases.map { option in
+            let item = appearanceMenu.addItem(
+                withTitle: option.title, action: #selector(chooseAppearance), keyEquivalent: "")
+            item.representedObject = option.rawValue
+            item.target = self
+            return item
+        }
+        menu.addItem(withTitle: "Appearance", action: nil, keyEquivalent: "").submenu = appearanceMenu
         nameItem = menu.addItem(withTitle: "Show Name", action: #selector(toggleName), keyEquivalent: "")
         toggleItem = menu.addItem(withTitle: "Hide Wallpaper", action: #selector(toggleVisible), keyEquivalent: "h")
         menu.addItem(withTitle: "Reload", action: #selector(reload), keyEquivalent: "r")
@@ -62,13 +92,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
-        menu.items.forEach { if $0.action != #selector(NSApplication.terminate(_:)) { $0.target = self } }
+        menu.items.forEach { if $0.submenu == nil && $0.action != #selector(NSApplication.terminate(_:)) { $0.target = self } }
         statusItem.menu = menu
         refreshMenuState()
     }
 
     private func refreshMenuState() {
         clockItems.forEach { $0.state = $0.representedObject as? String == selected.id ? .on : .off }
+        appearanceItems.forEach { $0.state = $0.representedObject as? String == appearance.rawValue ? .on : .off }
         nameItem.state = showsName ? .on : .off
         toggleItem.title = visible ? "Hide Wallpaper" : "Show Wallpaper"
         loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
@@ -98,6 +129,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 log.notice("display \(id, privacy: .public) added")
                 let window = WallpaperWindow(
                     screen: screen, url: gallery.page(for: selected), name: selected.name, showsName: showsName)
+                window.appearance = appearance.nsAppearance
                 windowsByDisplay[id] = window
                 if visible { window.orderFront(nil) }
             }
@@ -120,6 +152,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         showsName.toggle()
         UserDefaults.standard.set(showsName, forKey: Self.showsNameKey)
         windowsByDisplay.values.forEach { $0.setShowsName(showsName) }
+        refreshMenuState()
+    }
+
+    // The page picks this up through prefers-color-scheme, so it changes in place without reloading.
+    @objc private func chooseAppearance(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let option = Appearance(rawValue: raw) else { return }
+        appearance = option
+        UserDefaults.standard.set(option.rawValue, forKey: Self.appearanceKey)
+        windowsByDisplay.values.forEach { $0.appearance = option.nsAppearance }
         refreshMenuState()
     }
 
