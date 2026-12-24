@@ -1,12 +1,13 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AB 11</title>
 <style>
-:root{--page:#141413;--text:#8f8e89;--print:#f4f4f1;--second:#f6b40e;--tip:#00cc01;--hand-shadow:rgba(0,0,0,.55)}
+:root{--page:#141413;--text:#8f8e89;--print:#f4f4f1;--second:#f6b40e;--glow:#cebf7c;--tip:#00cc01;--hand-shadow:rgba(0,0,0,.55)}
 @media (prefers-color-scheme:light){:root{--page:#d8d8d5;--text:#6b6a66;--print:#1d1d1b;--hand-shadow:rgba(0,0,0,.22)}}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--page)}
 svg{position:absolute;width:480px;height:400px;overflow:visible;fill:var(--print)}
 .line{fill:none;stroke:var(--print);stroke-width:1}
 #Hands{filter:drop-shadow(2px 3px 2px var(--hand-shadow))}
 #Alarm{fill:var(--tip)}
+.glow{fill:var(--glow)}
 #Second{fill:var(--second)}
 #HubShadow{fill:#000;opacity:.2;filter:blur(.8px)}
 </style></head><body>
@@ -79,8 +80,8 @@ svg{position:absolute;width:480px;height:400px;overflow:visible;fill:var(--print
   </g>
   <g id="Hands">
     <g id="Alarm" transform="rotate(90)"><rect x="-3" y="-161" width="6" height="19.5"/></g>
-    <g id="Hour"><rect x="-6" y="-97" width="12" height="103" rx="6"/></g>
-    <g id="Minute"><rect x="-4.5" y="-122" width="9" height="126.5" rx="4.5"/><circle r="15.5"/></g>
+    <g id="Hour"><rect x="-6" y="-97" width="12" height="103" rx="6"/><path class="glow" d="M-3.3 -70V-91.2a3.3 3.3 0 0 1 6.6 0V-70Z"/></g>
+    <g id="Minute"><rect x="-4.5" y="-122" width="9" height="126.5" rx="4.5"/><path class="glow" d="M-2.3 -73V-117.5a2.3 2.3 0 0 1 4.6 0V-73Z"/><circle r="15.5"/></g>
     <g id="Second">
       <path d="M-.8 -110.5a.5 .5 0 0 1 .5 -.5H.3a.5 .5 0 0 1 .5 .5L1.6 0H-1.6Z"/><rect x="-2" y="0" width="4" height="29" rx="2"/>
       <g clip-path="url(#arms)"><circle id="HubShadow" r="13.5"/></g><circle r="13.5"/>
