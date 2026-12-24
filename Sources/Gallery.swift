@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 /// One bundled timepiece. Its page lives at Clocks/<id>/index.html. An id such as "aw20?plain" is a variation
 /// drawn by the same page, which reads the part after the "?" from its address.
@@ -31,6 +31,16 @@ struct Gallery {
         guard parts.count == 2, var address = URLComponents(url: file, resolvingAgainstBaseURL: true) else { return file }
         address.query = parts[1]
         return address.url ?? file
+    }
+
+    /// The small drawings for the settings window, made by Tools/art.sh.
+    func drawing(for clock: Clock) -> (light: NSImage?, dark: NSImage?) {
+        let parts = clock.id.split(separator: "?").map(String.init)
+        func image(_ look: String) -> NSImage? {
+            let name = (["drawing"] + parts.dropFirst() + [look]).joined(separator: "-")
+            return NSImage(contentsOf: root.appendingPathComponent(parts[0]).appendingPathComponent(name + ".png"))
+        }
+        return (image("light"), image("dark"))
     }
 
     /// Falls back to the first clock if nothing is saved or the saved clock is no longer bundled.
