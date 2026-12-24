@@ -1,0 +1,119 @@
+import AppKit
+import OSLog
+import WebKit
+
+// View with: log stream --predicate 'subsystem == "local.braunwallpaper"'
+let log = Logger(subsystem: "local.braunwallpaper", category: "wallpaper")
+
+extension NSScreen {
+    var displayID: CGDirectDisplayID? {
+        (deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
+    }
+}
+
+// MARK: - Wallpaper window (one per screen)
+
+final class WallpaperWindow: NSWindow, WKNavigationDelegate {
+    let webView: WKWebView
+    private var url: URL
+    private var name: String
+    private var showsName: Bool
+
+    init(screen: NSScreen, url: URL, name: String, showsName: Bool) {
+        self.url = url
+        self.name = name
+        self.showsName = showsName
+        let config = WKWebViewConfiguration()
+        config.suppressesIncrementalRendering = true
+        webView = WKWebView(frame: CGRect(origin: .zero, size: screen.frame.size), configuration: config)
+        webView.autoresizingMask = [.width, .height]
+        webView.setValue(false, forKey: "drawsBackground") // avoid white flash before first paint
+
+        // WebKit treats a window it thinks is covered as a hidden page: requestAnimationFrame stops and
+        // timers are throttled until it decides the page is visible again. A desktop-level window is
+        // almost always "covered", so turn that off (private WebKit switches, guarded so a future macOS
+        // that drops them just skips them).
+        Self.disable("windowOcclusionDetectionEnabled", on: webView)
+        Self.disable("pageVisibilityBasedProcessSuppressionEnabled", on: config.preferences)
+        Self.disable("hiddenPageDOMTimerThrottlingEnabled", on: config.preferences)
+
+        super.init(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+
+        // Sit just above the system wallpaper, below desktop icons and every normal window.
+        level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)))
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]
+        ignoresMouseEvents = true
+        isOpaque = true
+        hasShadow = false
+        // Matches the pages' background, so nothing flashes before the first paint.
+        backgroundColor = NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+                ? NSColor(srgbRed: 0x14 / 255, green: 0x14 / 255, blue: 0x13 / 255, alpha: 1)
+                : NSColor(srgbRed: 0xd8 / 255, green: 0xd8 / 255, blue: 0xd5 / 255, alpha: 1)
+        }
+        isReleasedWhenClosed = false
+        setFrame(screen.frame, display: false)
+
+        contentView = webView
+        webView.navigationDelegate = self
+        load(url, name: name)
+    }
+
+    private static func disable(_ key: String, on object: NSObject) {
+        let setter = "_set" + key.prefix(1).uppercased() + key.dropFirst() + ":"
+        if object.responds(to: NSSelectorFromString(setter)) {
+            object.setValue(false, forKey: key)
+        } else {
+            NSLog("BraunWallpaper: %@ not available", key)
+        }
+    }
+
+    func load(_ url: URL, name: String) {
+        self.url = url
+        self.name = name
+        installNameLabel()
+        log.notice("loading page, window frame \(NSStringFromRect(self.frame), privacy: .public)")
+        webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+    }
+
+    func setShowsName(_ shows: Bool) {
+        showsName = shows
+        installNameLabel() // so a later reload keeps the setting
+        webView.evaluateJavaScript("document.getElementById('gallery-name').hidden = \(!shows)")
+    }
+
+    // The label is added by the app so every clock gets the same one. It uses the page's --text colour.
+    private func installNameLabel() {
+        let scripts = webView.configuration.userContentController
+        scripts.removeAllUserScripts()
+        guard let json = try? JSONEncoder().encode(name), let quoted = String(data: json, encoding: .utf8) else { return }
+        scripts.addUserScript(WKUserScript(source: """
+            const label = document.createElement("div");
+            label.id = "gallery-name";
+            label.textContent = \(quoted);
+            label.hidden = \(!showsName);
+            label.style.cssText = "position:fixed;left:32px;bottom:28px;color:var(--text);" +
+                "font:13px/1 'Helvetica Neue',Helvetica,sans-serif;letter-spacing:.02em";
+            document.body.append(label);
+            """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+    }
+
+    // The gallery is closed: a window only ever shows its bundled clock, never a link or redirect.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        let target = navigationAction.request.url
+        let allowed = target?.isFileURL == true && target?.standardizedFileURL.path == url.standardizedFileURL.path
+        if !allowed { log.error("blocked navigation away from the bundled clock") }
+        decisionHandler(allowed ? .allow : .cancel)
+    }
+
+    // Without this a crashed page process leaves the wallpaper blank. The delay stops a page that
+    // crashes on load from restarting in a tight loop.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        log.error("web content process terminated, reloading in 1s")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self else { return }
+            self.load(self.url, name: self.name)
+        }
+    }
+}
