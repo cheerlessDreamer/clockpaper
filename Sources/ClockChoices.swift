@@ -38,6 +38,12 @@ struct ClockChoices {
         save()
     }
 
+    /// An automatic change: a display following the shared clock goes on following it.
+    mutating func change(to clockID: String, for display: String) {
+        if own[display] != nil { own[display] = clockID } else { shared = clockID }
+        save()
+    }
+
     private func save() {
         defaults.set(shared, forKey: Self.sharedKey)
         defaults.set(own, forKey: Self.ownKey)

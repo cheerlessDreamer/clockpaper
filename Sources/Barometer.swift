@@ -39,6 +39,12 @@ final class Barometer: NSObject, CLLocationManagerDelegate {
         return status == .denied || status == .restricted
     }
 
+    /// Allowed already, so showing a barometer won't bring up a question. Looking this up doesn't ask either.
+    var isAllowed: Bool {
+        let status = (manager ?? CLLocationManager()).authorizationStatus
+        return status != .notDetermined && status != .denied && status != .restricted
+    }
+
     private var latest = Barometer.saved()
     private var manager: CLLocationManager?    // created on first use, so other clocks never ask for the location
     private var timer: Timer?              // the next refresh, or giving up on a location
@@ -51,6 +57,12 @@ final class Barometer: NSObject, CLLocationManagerDelegate {
         super.init()
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(didWake), name: NSWorkspace.didWakeNotification, object: nil)
+    }
+
+    // A recent reading will do, so that clocks changing often doesn't mean asking more often.
+    private func refreshIfNeeded() {
+        let age = latest.map { -$0.date.timeIntervalSinceNow } ?? .infinity
+        if isAllowed && age >= 0 && age < Self.interval { schedule(after: Self.interval - age) } else { refresh() }
     }
 
     func refresh() {
@@ -77,7 +89,7 @@ final class Barometer: NSObject, CLLocationManagerDelegate {
             self.manager = manager
             manager.delegate = self    // reports the current permission straight away, which starts the first refresh
         } else {
-            refresh()
+            refreshIfNeeded()
         }
     }
 
@@ -117,7 +129,7 @@ final class Barometer: NSObject, CLLocationManagerDelegate {
     // MARK: Location
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        refresh()
+        if isActive { refreshIfNeeded() }
         onChange()
     }
 

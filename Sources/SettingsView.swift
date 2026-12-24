@@ -17,6 +17,7 @@ struct SettingsView: View {
                         clock: clock, drawing: wallpaper.gallery.drawing(for: clock),
                         isSelected: wallpaper.isShowing(clock, on: display)
                     ) { wallpaper.show(clock, on: display) }
+                    .overlay(alignment: .topTrailing) { if clock.barometer == true { BarometerInfo() } }
                 }
             }
             if wallpaper.isLocationBlocked { locationNote }
@@ -53,23 +54,56 @@ struct SettingsView: View {
     }
 
     private var controls: some View {
-        HStack(alignment: .bottom) {
-            VStack(alignment: .leading, spacing: 10) {
+        VStack(spacing: 12) {
+            HStack {
                 Picker("Appearance", selection: $wallpaper.appearance) {
                     ForEach(Appearance.allCases, id: \.self) { Text($0.title) }
                 }
                 .pickerStyle(.segmented)
                 .fixedSize()
-                HStack(spacing: 18) {
-                    Toggle("Show wallpaper", isOn: $wallpaper.isVisible)
-                    Toggle("Show name", isOn: $wallpaper.showsName)
-                    Toggle("Launch at login", isOn: Binding(
-                        get: { wallpaper.launchesAtLogin }, set: wallpaper.setLaunchesAtLogin))
+                Spacer()
+                Picker("Change clock", selection: $wallpaper.changeInterval) {
+                    ForEach(ChangeInterval.allCases, id: \.self) { Text($0.title) }
                 }
+                .fixedSize()
             }
-            Spacer()
-            Button("Quit") { NSApp.terminate(nil) }
-                .help("Quits and removes the wallpaper. Closing this window leaves it running.")
+            HStack(spacing: 18) {
+                Toggle("Show wallpaper", isOn: $wallpaper.isVisible)
+                Toggle("Show name", isOn: $wallpaper.showsName)
+                Toggle("Launch at login", isOn: Binding(
+                    get: { wallpaper.launchesAtLogin }, set: wallpaper.setLaunchesAtLogin))
+                Spacer()
+                Button("Quit") { NSApp.terminate(nil) }
+                    .help("Quits and removes the wallpaper. Closing this window leaves it running.")
+            }
+        }
+    }
+}
+
+/// Explains on hover why the barometer asks for a location. A click works too, for the keyboard and VoiceOver.
+private struct BarometerInfo: View {
+    @State private var isShown = false
+
+    var body: some View {
+        Button { isShown = true } label: {
+            Image(systemName: "info.circle")
+                .foregroundStyle(.secondary)
+                .padding(8)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isShown = $0 }
+        .accessibilityLabel("About the barometer and your location")
+        .popover(isPresented: $isShown, arrowEdge: .top) {
+            Text("""
+                The barometer shows the air pressure where you are, so it needs your location. Only a rough position, \
+                to about 10 km, is sent to the Open-Meteo weather service, and only while this clock is showing.
+
+                Until you allow it, “Change clock” skips this one.
+                """)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: 270, alignment: .leading)
+                .padding(14)
         }
     }
 }

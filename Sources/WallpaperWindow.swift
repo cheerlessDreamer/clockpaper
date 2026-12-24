@@ -26,6 +26,7 @@ final class WallpaperWindow: NSWindow, WKNavigationDelegate {
     private var url: URL
     private var name: String
     private var showsName: Bool
+    private var onLoad: (() -> Void)?
 
     /// Shown by pages with a barometer; others ignore it.
     var pressure: Pressure? {
@@ -100,6 +101,31 @@ final class WallpaperWindow: NSWindow, WKNavigationDelegate {
     }
 
     // This can run before the page's own script has, so the values are also left where that script looks for them.
+    /// Loads out of sight, then fades in over what is already there.
+    func fadeIn(then done: @escaping () -> Void) {
+        alphaValue = 0
+        orderFront(nil)
+        onLoad = { [weak self] in
+            // The page needs a moment to draw after it has loaded.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                guard let self else { return done() }
+                NSAnimationContext.runAnimationGroup({ context in
+                    context.duration = 1
+                    context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                    self.animator().alphaValue = 1
+                }, completionHandler: done)
+            }
+        }
+        // Never leave the old clock up because a page failed to load.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in self?.finishLoading() }
+    }
+
+    private func finishLoading() {
+        let loaded = onLoad
+        onLoad = nil
+        loaded?()
+    }
+
     private func showPressure() {
         let values = pressure.map { "\($0.now), \($0.before)" } ?? "null, null"
         webView.evaluateJavaScript("window.pressure = [\(values), \(isLoadingPressure)]; window.showPressure?.(...window.pressure)")
@@ -107,6 +133,7 @@ final class WallpaperWindow: NSWindow, WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         showPressure()
+        finishLoading()
     }
 
     // The label is added by the app so every clock gets the same one. It uses the page's --text colour.

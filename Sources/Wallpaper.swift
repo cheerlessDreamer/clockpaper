@@ -29,6 +29,8 @@ struct Display: Identifiable, Equatable {
 final class Wallpaper: ObservableObject {
     private static let showsNameKey = "showsName"
     private static let appearanceKey = "appearance"
+    private static let intervalKey = "changeInterval"
+    private static let nextChangeKey = "nextChange"
 
     let gallery: Gallery
     @Published private(set) var displays: [Display] = []
@@ -38,6 +40,7 @@ final class Wallpaper: ObservableObject {
 
     @Published var isVisible = true {
         didSet {
+            if !isVisible { leaving.forEach { $0.close() } }
             windowsByDisplay.values.forEach { isVisible ? $0.orderFront(nil) : $0.orderOut(nil) }
             syncBarometer()
         }
@@ -58,6 +61,22 @@ final class Wallpaper: ObservableObject {
         }
     }
 
+    @Published var changeInterval: ChangeInterval {
+        didSet {
+            UserDefaults.standard.set(changeInterval.rawValue, forKey: Self.intervalKey)
+            nextChange = changeInterval.next(after: Date())
+            scheduleChange()
+        }
+    }
+
+    /// Saved, so a change that was missed while the Mac was off still happens.
+    private var nextChange = UserDefaults.standard.object(forKey: Wallpaper.nextChangeKey) as? Date {
+        didSet { UserDefaults.standard.set(nextChange, forKey: Self.nextChangeKey) }
+    }
+    private var changeTimer: Timer?
+    private var shuffle = ClockShuffle()
+    private var leaving: [WallpaperWindow] = []    // the old clocks, while the new ones fade in over them
+
     private let barometer = Barometer()
     private var windowsByDisplay: [CGDirectDisplayID: WallpaperWindow] = [:]
 
@@ -65,6 +84,7 @@ final class Wallpaper: ObservableObject {
         self.gallery = gallery
         showsName = UserDefaults.standard.object(forKey: Self.showsNameKey) as? Bool ?? true
         appearance = UserDefaults.standard.string(forKey: Self.appearanceKey).flatMap(Appearance.init) ?? .system
+        changeInterval = ChangeInterval(rawValue: UserDefaults.standard.integer(forKey: Self.intervalKey)) ?? .never
     }
 
     func start() {
@@ -73,6 +93,13 @@ final class Wallpaper: ObservableObject {
         NotificationCenter.default.addObserver(
             self, selector: #selector(screensChanged),
             name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        // Timers don't count time asleep, and the clock itself can be changed.
+        for name in [NSNotification.Name.NSSystemClockDidChange, .NSSystemTimeZoneDidChange] {
+            NotificationCenter.default.addObserver(self, selector: #selector(changeIfDue), name: name, object: nil)
+        }
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(changeIfDue), name: NSWorkspace.didWakeNotification, object: nil)
+        changeIfDue()
     }
 
     // MARK: Clocks
@@ -105,7 +132,62 @@ final class Wallpaper: ObservableObject {
         syncBarometer()
     }
 
+    // MARK: Automatic change
+
+    /// However many changes were missed, this makes only one.
+    @objc private func changeIfDue() {
+        DispatchQueue.main.async { [self] in    // the clock notifications can arrive on another thread
+            guard changeInterval != .never else { return scheduleChange() }
+            let now = Date()
+            if let due = nextChange, due <= now {
+                log.notice("changing clocks")
+                if isVisible { changeClocks() }
+                nextChange = changeInterval.next(after: now)
+            } else if let next = changeInterval.next(after: now), nextChange.map({ $0 > next }) ?? true {
+                nextChange = next    // none planned, or the clock or time zone was set back
+            }
+            scheduleChange()
+        }
+    }
+
+    private func scheduleChange() {
+        changeTimer?.invalidate()
+        changeTimer = nil
+        guard changeInterval != .never, let nextChange else { return }
+        let timer = Timer(fire: nextChange, interval: 0, repeats: false) { [weak self] _ in self?.changeIfDue() }
+        RunLoop.main.add(timer, forMode: .common)
+        changeTimer = timer
+    }
+
+    private func changeClocks() {
+        // Skip barometers until the location is allowed, so that question never comes up by itself.
+        let clocks = gallery.clocks.filter { $0.barometer != true || barometer.isAllowed }
+        let current = Dictionary(uniqueKeysWithValues: displays.map { ($0.id, clock(for: $0.id).id) })
+        let picks = shuffle.next(from: clocks.map(\.id), current: current)
+        for (display, clockID) in picks { choices.change(to: clockID, for: display) }
+        for screen in NSScreen.screens where picks[screen.displayKey] != nil {
+            guard let id = screen.displayID, let old = windowsByDisplay[id] else { continue }
+            let window = makeWindow(for: screen)
+            windowsByDisplay[id] = window
+            leaving.append(old)
+            window.fadeIn { [weak self] in
+                old.close()
+                self?.leaving.removeAll { $0 === old }
+            }
+        }
+        syncBarometer()
+    }
+
     // MARK: Windows
+
+    private func makeWindow(for screen: NSScreen) -> WallpaperWindow {
+        let clock = clock(for: screen.displayKey)
+        let window = WallpaperWindow(
+            screen: screen, display: screen.displayKey, url: gallery.page(for: clock), name: clock.name,
+            showsName: showsName)
+        window.appearance = appearance.nsAppearance
+        return window
+    }
 
     @objc private func screensChanged() {
         log.notice("screen parameters changed")
@@ -127,11 +209,7 @@ final class Wallpaper: ObservableObject {
                 windowsByDisplay[id] = window
             } else {
                 log.notice("display \(id, privacy: .public) added")
-                let clock = clock(for: screen.displayKey)
-                let window = WallpaperWindow(
-                    screen: screen, display: screen.displayKey, url: gallery.page(for: clock), name: clock.name,
-                    showsName: showsName)
-                window.appearance = appearance.nsAppearance
+                let window = makeWindow(for: screen)
                 windowsByDisplay[id] = window
                 if isVisible { window.orderFront(nil) }
             }
