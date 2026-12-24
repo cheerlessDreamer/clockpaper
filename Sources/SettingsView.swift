@@ -67,6 +67,15 @@ struct SettingsView: View {
                 }
                 .fixedSize()
             }
+            HStack {
+                Picker("Size", selection: $wallpaper.size) {
+                    ForEach(ClockSize.allCases, id: \.self) { Text($0.title) }
+                }
+                .pickerStyle(.segmented)
+                .fixedSize()
+                .help("A clock that wouldn’t fit on a display is made as large as fits.")
+                Spacer()
+            }
             HStack(spacing: 18) {
                 Toggle("Show wallpaper", isOn: $wallpaper.isVisible)
                 Toggle("Show name", isOn: $wallpaper.showsName)

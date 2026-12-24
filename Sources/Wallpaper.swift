@@ -18,6 +18,24 @@ enum Appearance: String, CaseIterable {
     }
 }
 
+// MARK: - Size
+
+enum ClockSize: String, CaseIterable {
+    case small, medium, large, extraLarge
+
+    var title: String { self == .extraLarge ? "Extra Large" : rawValue.capitalized }
+
+    /// Medium is the size the clocks were drawn at. A page draws itself smaller than asked if it wouldn't fit.
+    var scale: Double {
+        switch self {
+        case .small: return 0.75
+        case .medium: return 1
+        case .large: return 1.5
+        case .extraLarge: return 2
+        }
+    }
+}
+
 // MARK: - Wallpaper
 
 struct Display: Identifiable, Equatable {
@@ -29,6 +47,7 @@ struct Display: Identifiable, Equatable {
 final class Wallpaper: ObservableObject {
     private static let showsNameKey = "showsName"
     private static let appearanceKey = "appearance"
+    private static let sizeKey = "size"
     private static let intervalKey = "changeInterval"
     private static let nextChangeKey = "nextChange"
 
@@ -61,6 +80,14 @@ final class Wallpaper: ObservableObject {
         }
     }
 
+    @Published var size: ClockSize {
+        didSet {
+            guard size != oldValue else { return }
+            UserDefaults.standard.set(size.rawValue, forKey: Self.sizeKey)
+            fadeInNewWindows(on: displays.map(\.id))
+        }
+    }
+
     @Published var changeInterval: ChangeInterval {
         didSet {
             UserDefaults.standard.set(changeInterval.rawValue, forKey: Self.intervalKey)
@@ -84,6 +111,7 @@ final class Wallpaper: ObservableObject {
         self.gallery = gallery
         showsName = UserDefaults.standard.object(forKey: Self.showsNameKey) as? Bool ?? true
         appearance = UserDefaults.standard.string(forKey: Self.appearanceKey).flatMap(Appearance.init) ?? .system
+        size = UserDefaults.standard.string(forKey: Self.sizeKey).flatMap(ClockSize.init) ?? .medium
         changeInterval = ChangeInterval(rawValue: UserDefaults.standard.integer(forKey: Self.intervalKey)) ?? .never
     }
 
@@ -165,10 +193,15 @@ final class Wallpaper: ObservableObject {
         let current = Dictionary(uniqueKeysWithValues: displays.map { ($0.id, clock(for: $0.id).id) })
         let picks = shuffle.next(from: clocks.map(\.id), current: current)
         for (display, clockID) in picks { choices.change(to: clockID, for: display) }
-        for screen in NSScreen.screens where picks[screen.displayKey] != nil {
+        fadeInNewWindows(on: Array(picks.keys))
+    }
+
+    private func fadeInNewWindows(on displays: [String]) {
+        for screen in NSScreen.screens where displays.contains(screen.displayKey) {
             guard let id = screen.displayID, let old = windowsByDisplay[id] else { continue }
             let window = makeWindow(for: screen)
             windowsByDisplay[id] = window
+            guard isVisible else { old.close(); continue }
             leaving.append(old)
             window.fadeIn { [weak self] in
                 old.close()
@@ -184,7 +217,7 @@ final class Wallpaper: ObservableObject {
         let clock = clock(for: screen.displayKey)
         let window = WallpaperWindow(
             screen: screen, display: screen.displayKey, url: gallery.page(for: clock), name: clock.name,
-            showsName: showsName)
+            showsName: showsName, size: size)
         window.appearance = appearance.nsAppearance
         return window
     }

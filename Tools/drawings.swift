@@ -48,7 +48,7 @@ for entry in entries {
         web.navigationDelegate = loader
         var address = URLComponents(url: folder.appendingPathComponent("index.html"), resolvingAgainstBaseURL: true)!
         address.query = parts.count > 1 ? parts[1] : nil
-        web.loadFileURL(address.url!, allowingReadAccessTo: folder)
+        web.loadFileURL(address.url!, allowingReadAccessTo: clocks)
         wait(5) { loader.done }
         wait(0.3)
         web.evaluateJavaScript("window.showPressure?.(1016, 1009)")

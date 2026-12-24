@@ -26,6 +26,7 @@ final class WallpaperWindow: NSWindow, WKNavigationDelegate {
     private var url: URL
     private var name: String
     private var showsName: Bool
+    private let size: ClockSize
     private var onLoad: (() -> Void)?
 
     /// Shown by pages with a barometer; others ignore it.
@@ -36,11 +37,12 @@ final class WallpaperWindow: NSWindow, WKNavigationDelegate {
         didSet { if isLoadingPressure != oldValue { showPressure() } }
     }
 
-    init(screen: NSScreen, display: String, url: URL, name: String, showsName: Bool) {
+    init(screen: NSScreen, display: String, url: URL, name: String, showsName: Bool, size: ClockSize) {
         self.display = display
         self.url = url
         self.name = name
         self.showsName = showsName
+        self.size = size
         let config = WKWebViewConfiguration()
         config.suppressesIncrementalRendering = true
         webView = WKWebView(frame: CGRect(origin: .zero, size: screen.frame.size), configuration: config)
@@ -89,14 +91,14 @@ final class WallpaperWindow: NSWindow, WKNavigationDelegate {
     func load(_ url: URL, name: String) {
         self.url = url
         self.name = name
-        installNameLabel()
+        installScripts()
         log.notice("loading page, window frame \(NSStringFromRect(self.frame), privacy: .public)")
-        webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+        webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent().deletingLastPathComponent()) // for sizing.js
     }
 
     func setShowsName(_ shows: Bool) {
         showsName = shows
-        installNameLabel() // so a later reload keeps the setting
+        installScripts() // so a later reload keeps the setting
         webView.evaluateJavaScript("document.getElementById('gallery-name').hidden = \(!shows)")
     }
 
@@ -137,9 +139,12 @@ final class WallpaperWindow: NSWindow, WKNavigationDelegate {
     }
 
     // The label is added by the app so every clock gets the same one. It uses the page's --text colour.
-    private func installNameLabel() {
+    // The size goes in first, because the page draws itself to suit.
+    private func installScripts() {
         let scripts = webView.configuration.userContentController
         scripts.removeAllUserScripts()
+        scripts.addUserScript(WKUserScript(
+            source: "window.chosenSize = \(size.scale)", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         guard let json = try? JSONEncoder().encode(name), let quoted = String(data: json, encoding: .utf8) else { return }
         scripts.addUserScript(WKUserScript(source: """
             const label = document.createElement("div");

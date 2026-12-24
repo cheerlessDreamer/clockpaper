@@ -224,7 +224,8 @@ svg:focus-visible{outline:1px solid var(--text);outline-offset:8px}
           <path id="Counterweight" class="cls-3" d="M326.672,326.36h0c8.002,0,14.499,6.497,14.499,14.499v36.354h-28.997v-36.354c0-8.002,6.497-14.499,14.499-14.499Z" transform="translate(653.344 703.573) rotate(-180)"/>
           <g clip-path="url(#ab-arms)"><circle class="ab-hub-shadow" data-hub-shadow cx="326.672" cy="326.36" r="28.312"/></g><circle id="Hub" class="cls-3" cx="326.672" cy="326.36" r="28.312"/>
         </g></g>
-      </g><g id="Glass" aria-hidden="true"><path class="ab-glass" d="M326.361,631.814c-81.59,0-158.296-31.772-215.989-89.466-57.692-57.692-89.465-134.398-89.465-215.988s31.773-158.295,89.465-215.988C168.065,52.68,244.771,20.907,326.361,20.907s158.296,31.773,215.988,89.465c57.692,57.693,89.465,134.399,89.465,215.988s-31.772,158.296-89.465,215.988c-57.692,57.693-134.398,89.466-215.988,89.466Z"/><path class="ab-wall" fill-rule="evenodd" d="M20.906999999999982,326.36a305.454,305.454 0 1,1 610.908,0a305.454,305.454 0 1,1 -610.908,0ZM32.90699999999998,326.36a293.454,293.454 0 1,1 586.908,0a293.454,293.454 0 1,1 -586.908,0Z"/><path class="ab-wall-inner" d="M32.90699999999998,326.36a293.454,293.454 0 1,1 586.908,0a293.454,293.454 0 1,1 -586.908,0Z"/><path class="ab-wall-edge" d="M31.706999999999994,326.36a294.654,294.654 0 1,1 589.308,0a294.654,294.654 0 1,1 -589.308,0Z"/><path class="ab-rim" d="M326.361,631.814c-81.59,0-158.296-31.772-215.989-89.466-57.692-57.692-89.465-134.398-89.465-215.988s31.773-158.295,89.465-215.988C168.065,52.68,244.771,20.907,326.361,20.907s158.296,31.773,215.988,89.465c57.692,57.693,89.465,134.399,89.465,215.988s-31.772,158.296-89.465,215.988c-57.692,57.693-134.398,89.466-215.988,89.466Z"/></g></svg></main><script type="module">const DATA = {"pivots":{"hour":[326.361,326.36],"minute":[326.361,326.36],"second":[326.361,326.36]},"hubShadow":[2.75,3.75]};
+      </g><g id="Glass" aria-hidden="true"><path class="ab-glass" d="M326.361,631.814c-81.59,0-158.296-31.772-215.989-89.466-57.692-57.692-89.465-134.398-89.465-215.988s31.773-158.295,89.465-215.988C168.065,52.68,244.771,20.907,326.361,20.907s158.296,31.773,215.988,89.465c57.692,57.693,89.465,134.399,89.465,215.988s-31.772,158.296-89.465,215.988c-57.692,57.693-134.398,89.466-215.988,89.466Z"/><path class="ab-wall" fill-rule="evenodd" d="M20.906999999999982,326.36a305.454,305.454 0 1,1 610.908,0a305.454,305.454 0 1,1 -610.908,0ZM32.90699999999998,326.36a293.454,293.454 0 1,1 586.908,0a293.454,293.454 0 1,1 -586.908,0Z"/><path class="ab-wall-inner" d="M32.90699999999998,326.36a293.454,293.454 0 1,1 586.908,0a293.454,293.454 0 1,1 -586.908,0Z"/><path class="ab-wall-edge" d="M31.706999999999994,326.36a294.654,294.654 0 1,1 589.308,0a294.654,294.654 0 1,1 -589.308,0Z"/><path class="ab-rim" d="M326.361,631.814c-81.59,0-158.296-31.772-215.989-89.466-57.692-57.692-89.465-134.398-89.465-215.988s31.773-158.295,89.465-215.988C168.065,52.68,244.771,20.907,326.361,20.907s158.296,31.773,215.988,89.465c57.692,57.693,89.465,134.399,89.465,215.988s-31.772,158.296-89.465,215.988c-57.692,57.693-134.398,89.466-215.988,89.466Z"/></g></svg></main><script src="../sizing.js"></script>
+<script type="module">const DATA = {"pivots":{"hour":[326.361,326.36],"minute":[326.361,326.36],"second":[326.361,326.36]},"hubShadow":[2.75,3.75]};
 const hands = Object.fromEntries(["hour", "minute", "second"].map((n) => [n, document.getElementById(n[0].toUpperCase() + n.slice(1))]));
 const hubShadow = document.querySelector("[data-hub-shadow]");
 const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -249,24 +250,27 @@ const turn = (name, deg) => {
   hands[name].setAttribute("transform", `rotate(${deg.toFixed(3)} ${cx} ${cy})`);
 };
 
-// Keep the straight lines sharp. At this scale the body, the feet and the alarm hand all sit a whole number of
-// pixels from the dial's centre, so it is enough to put the centre on a pixel. A 1px line straddles its edge: on a
-// standard-density screen the edge has to sit on half a pixel for the line to fill exactly one.
+// Keep the straight lines sharp by putting them a whole number of pixels from the dial's centre, and that on a pixel.
+// At its normal size the body's sides are 210 from the centre, the insides of its legs 164 and the alarm hand's sides 3.
+// At others, take the nearest size, within 2%, that suits the sides and legs best, then adjust the hand's width.
 const stage = document.querySelector("main"), drawing = document.getElementById("Layer_2");
-function align() {
-  const [cx, cy] = DATA.pivots.hour, scale = 0.64446, half = devicePixelRatio === 1 ? 0.5 : 0;
+const wanted = 210 * fitSize(420, 522), offPixel = (side) => Math.abs((side * 164) / 210 - Math.round((side * 164) / 210));
+let middle = Math.round(wanted);
+for (let side = Math.ceil(wanted * 0.98); side <= wanted * 1.02; side++) if (offPixel(side) < offPixel(middle)) middle = side;
+const size = middle / 210, wider = Math.max(1, Math.round(3 * size)) / (3 * size), [pivot] = DATA.pivots.hour;
+if (size !== 1) {
+  for (const part of ["Long", "Tip"]) document.querySelector(`#Alarm > #${part}`)
+    .setAttribute("transform", `translate(${pivot} 0) scale(${wider} 1) translate(${-pivot} 0)`);
+}
+drawing.style.width = `${2 * middle}px`;
+keepPlaced(() => {
+  const [cx, cy] = DATA.pivots.hour, scale = 0.64446 * size, start = middle + halfPixel();
   drawing.setAttribute("viewBox",
-    [cx - (210 + half) / scale, cy - (210 + half) / scale, 420 / scale, 522 / scale].join(" "));
+    [cx - start / scale, cy - start / scale, (2 * middle) / scale, (522 * size) / scale].join(" "));
   stage.style.position = "absolute";
   stage.style.left = `${Math.round((innerWidth - stage.offsetWidth) / 2)}px`;
   stage.style.top = `${Math.round((innerHeight - stage.offsetHeight) / 2)}px`;
-}
-function watchDensity() {                 // the display's density can change under a page that stays open
-  align();
-  matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener("change", watchDensity, { once: true });
-}
-addEventListener("resize", align);
-watchDensity();
+});
 
 let shown = "";
 function draw() {

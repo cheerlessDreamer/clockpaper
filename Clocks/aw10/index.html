@@ -4,7 +4,7 @@
 @media (prefers-color-scheme:light){:root{--page:#d8d8d5;--text:#6b6a66;--print:#1d1d1b;--hand-shadow:rgba(0,0,0,.22)}}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--page)}
 svg{position:absolute;width:420px;height:420px;overflow:visible;fill:var(--print)}
-.line{fill:none;stroke:var(--print);stroke-width:1}
+.line{fill:none;stroke:var(--print);stroke-width:var(--line,1)}
 #Hands{filter:drop-shadow(2px 3px 2px var(--hand-shadow))}
 #Fade stop{stop-color:var(--print)}
 #Second{fill:var(--second)}
@@ -55,6 +55,7 @@ svg{position:absolute;width:420px;height:420px;overflow:visible;fill:var(--print
     </g>
   </g>
 </svg>
+<script src="../sizing.js"></script>
 <script type="module">
 const $ = (id) => document.getElementById(id);
 const drawing = document.querySelector("svg"), still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -80,20 +81,7 @@ const stepShape = (t) => {
 };
 const turn = (name, deg) => hands[name].setAttribute("transform", `rotate(${deg.toFixed(3)})`);
 
-// Keep the straight lines sharp: put the dial's centre on a pixel. A 1px line straddles its edge, so on a
-// standard-density screen the edge has to sit on half a pixel for the line to fill exactly one.
-function align() {
-  const start = -210 - (devicePixelRatio === 1 ? 0.5 : 0);
-  drawing.setAttribute("viewBox", `${start} ${start} 420 420`);
-  drawing.style.left = `${Math.round((innerWidth - 420) / 2)}px`;
-  drawing.style.top = `${Math.round((innerHeight - 420) / 2)}px`;
-}
-function watchDensity() {                 // the display's density can change under a page that stays open
-  align();
-  matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener("change", watchDensity, { once: true });
-}
-addEventListener("resize", align);
-watchDensity();
+placeDrawing(drawing, 420, 420, [450, 510]);
 
 function draw() {
   const now = new Date();

@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Braun phase 2</title><style>
-/* Drawn from front-on photos of a type 4925. One unit (--u) is a third of a pixel and every edge sits on a
-   multiple of three, so all lines fall on whole pixels. Lines are 1px, as on the AB 2. */
-:root{--page:#141413;--text:#8f8e89;--print:#f4f4f1;--shade:rgba(0,0,0,1);--u:calc(min(600px,80vw)/1800)}
+/* Drawn from front-on photos of a type 4925. One unit (--u) is normally a third of a pixel and every edge
+   sits on a multiple of three, so all lines fall on whole pixels. At other sizes they are moved onto them. Lines are 1px, as on the AB 2. */
+:root{--page:#141413;--text:#8f8e89;--print:#f4f4f1;--shade:rgba(0,0,0,1)}
 @media (prefers-color-scheme:light){:root{--page:#d8d8d5;--text:#6b6a66;--print:#1d1d1b;--shade:rgba(0,0,0,.35)}}
 html,body{margin:0;height:100%;background:var(--page);overflow:hidden}
 body{display:grid;place-items:center}
@@ -51,7 +51,10 @@ main>svg{inset:0;width:100%;height:100%}
   <rect class="line" x="546" y="183" width="768" height="438" rx="18"/>
   <rect class="line" x="1437" y="183" width="285" height="438" rx="18"/>
 </svg>
-</main><script type="module">
+</main><script src="../sizing.js"></script><script type="module">
+const UNIT = Math.min(600 * fitSize(600, 267), innerWidth * 0.8) / 1800;     // pixels
+document.documentElement.style.setProperty("--u", `${UNIT}px`);
+
 const LEAF = 207, SPLIT = 432, GAP = 3;   // leaf height, average height of the hinge line, half the gap between leaves
 // The drum never stops turning, so a leaf rides down by TRAVEL over its minute, hour or day. At the
 // bottom of that ride its top edge slips free of the retaining tab (left out of the drawing) and it falls.
@@ -98,7 +101,7 @@ const shape = (w, n, top) => {            // one leaf, hinge edge at GAP from th
   return `<path class="KIND" d="${d}"${top ? "" : ` transform="translate(0 ${2 * LEAF}) scale(1 -1)"`}/>`;
 };
 
-const u = (n) => `calc(var(--u)*${n})`;
+const u = (n) => `${wholePixel(+(n * UNIT).toFixed(6))}px`;
 const windows = document.getElementById("windows");
 const frames = new Map();
 function build(name, c) {
@@ -120,7 +123,7 @@ function build(name, c) {
     const el = document.createElement("div");
     el.className = `half ${side}${leaf ? " leaf" : ""}`;
     el.style.cssText = `top:${top ? 0 : u(LEAF + GAP)};height:${u(LEAF - GAP)}`;
-    el.innerHTML = `<svg viewBox="0 0 ${c.w} ${2 * LEAF}" style="top:${top ? 0 : u(-LEAF - GAP)};height:${u(2 * LEAF)}">` +
+    el.innerHTML = `<svg viewBox="0 0 ${c.w} ${2 * LEAF}" preserveAspectRatio="none" style="top:${top ? 0 : u(-LEAF - GAP)};height:${u(2 * LEAF)}">` +
       outline.replace("KIND", "line flap solid") + `<g clip-path="url(#${top ? "upper" : "lower"})"><text transform="translate(${mid} ${LEAF + c.base}) scale(${c.stretch ?? .92} 1)"></text></g>` +
       outline.replace("KIND", "shade") + `</svg>`;
     return { el, text: el.querySelector("text"), shade: el.querySelector(".shade") };
@@ -135,7 +138,7 @@ function build(name, c) {
 const cards = Object.fromEntries(Object.entries(CARDS).map(([n, c]) => [n, build(n, c)]));
 
 // Whole device pixels keep the hairlines crisp while they creep.
-const unit = () => windows.parentElement.clientWidth / 1800;
+const unit = () => UNIT;
 const snap = (n) => Math.round(n * unit() * devicePixelRatio) / devicePixelRatio;
 const lower = (half, n) => { half.el.style.transform = `translateY(${snap(n)}px)`; };
 function sink(card, progress) {
@@ -206,20 +209,15 @@ const time = () => new Date();
 // on a standard-density screen the edge has to sit on half a pixel for the line to fill exactly one. That half
 // goes into each drawing's viewBox. Moving the element instead makes WebKit resample its layer, which blurs it.
 const stage = document.querySelector("main");
+for (const svg of stage.querySelectorAll(":scope > svg")) sharpen(svg, UNIT, 39, 21);
 const drawings = [...stage.querySelectorAll("svg")].map((el) => [el, el.getAttribute("viewBox").split(" ").map(Number)]);
-function align() {
+keepPlaced(() => {
   stage.style.position = "absolute";
   stage.style.left = `${Math.round((innerWidth - stage.offsetWidth) / 2)}px`;
   stage.style.top = `${Math.round((innerHeight - stage.offsetHeight) / 2)}px`;
-  const half = devicePixelRatio === 1 ? 0.5 / unit() : 0;
+  const half = halfPixel() / UNIT;
   for (const [el, [x, y, w, h]] of drawings) el.setAttribute("viewBox", `${x - half} ${y - half} ${w} ${h}`);
-}
-function watchDensity() {                 // the display's density can change under a page that stays open
-  align();
-  matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener("change", watchDensity, { once: true });
-}
-addEventListener("resize", align);
-watchDensity();
+});
 
 function tick() {
   const d = time();
