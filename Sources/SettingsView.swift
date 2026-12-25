@@ -42,6 +42,7 @@ final class SettingsTabs: NSObject, ObservableObject, NSToolbarDelegate {
 /// The gallery, with everything that is seldom changed on a tab of its own.
 struct SettingsView: View {
     @ObservedObject var wallpaper: Wallpaper
+    @ObservedObject var updates: Updates
     @ObservedObject var tabs: SettingsTabs
     @State private var chosenDisplay: String?    // nil is all displays
 
@@ -133,12 +134,20 @@ struct SettingsView: View {
                         .help("Click the icon to open this window.")
                     Toggle("Launch at login", isOn: Binding(
                         get: { wallpaper.launchesAtLogin }, set: wallpaper.setLaunchesAtLogin))
+                    if updates.isAvailable {
+                        Toggle("Check for updates automatically", isOn: $updates.checksAutomatically)
+                    }
                 }
             }
             .formStyle(.grouped)
             .scrollDisabled(true)
             .frame(width: 560)
             HStack {
+                if updates.isAvailable {
+                    Button("Check for Updates…", action: updates.check).disabled(!updates.canCheck)
+                }
+                Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+                    .foregroundStyle(.secondary)
                 Spacer()
                 Button("Quit Clockpaper") { NSApp.terminate(nil) }
                     .help("Quits and removes the wallpaper. Closing this window leaves it running.")

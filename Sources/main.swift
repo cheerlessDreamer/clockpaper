@@ -5,6 +5,7 @@ import SwiftUI
 /// shows the settings window.
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let wallpaper: Wallpaper
+    private let updates = Updates()
     private var settings: NSWindow?
     private var appearanceChange: AnyCancellable?
     private var menuBarIcon: NSStatusItem?
@@ -72,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func makeSettings() -> NSWindow {
         let tabs = SettingsTabs()
         let window = NSWindow(contentViewController: NSHostingController(
-            rootView: SettingsView(wallpaper: wallpaper, tabs: tabs)))
+            rootView: SettingsView(wallpaper: wallpaper, updates: updates, tabs: tabs)))
         window.title = "Clockpaper"
         window.titleVisibility = .hidden // the tabs take its place
         window.styleMask = [.titled, .closable]
