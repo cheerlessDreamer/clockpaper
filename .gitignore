@@ -3,3 +3,4 @@ Vendor/
 Releases/
 .claude/
 .DS_Store
+.gstack/
