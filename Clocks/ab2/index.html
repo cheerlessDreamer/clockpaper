@@ -37,15 +37,18 @@ svg:focus-visible{outline:1px solid var(--text);outline-offset:8px}
 .ab-swatch{width:24px;height:24px;padding:0;border-radius:50%;cursor:pointer;border:1px solid rgba(127,127,127,.45);background:radial-gradient(circle,var(--swatch-dial) 0 45%,var(--swatch) 47%)}
 .ab-swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--page),0 0 0 3.5px var(--text)}
 /* Wireframe: the body, dial and glass lose their fills and are drawn in the print colour, on a dark page
-   so the white lines read, whichever colourway is picked. In light mode the lines are dark on light grey. The second hand, the alarm tip and the lume keep their colours. */
+   so the white lines read, whichever colourway is picked. In light mode the lines are dark on a warm light grey and the second hand is orange,
+   as yellow is hard to see there. The alarm tip and the lume keep their colours. */
 :root[data-wire]{--page:#141413;--text:#8f8e89;--print:#f4f4f1;--hands:#f4f4f1;--hand-shadow:rgba(0,0,0,.55)}
-@media (prefers-color-scheme:light){:root[data-wire]{--page:#d8d8d5;--text:#6b6a66;--print:#1d1d1b;--hands:#1d1d1b;--hand-shadow:rgba(0,0,0,.22)}}
+@media (prefers-color-scheme:light){:root[data-wire]{--page:#ece7de;--second:#ed8008;--text:#6b6a66;--print:#1d1d1b;--hands:#1d1d1b;--hand-shadow:rgba(0,0,0,.22)}}
 [data-wire] #Body path{fill:none;stroke:var(--print);stroke-width:1;vector-effect:non-scaling-stroke}
 /* The second body path is an outlined copy of the first; stroking both would treble the line. */
 [data-wire] #Body path+path{display:none}
 [data-wire] #Dial,[data-wire] .ab-glass,[data-wire] .ab-wall,[data-wire] .ab-wall-edge{fill:none;stroke:none}
 [data-wire] .ab-rim,[data-wire] .ab-wall-inner{stroke:var(--print);stroke-opacity:1;stroke-width:1;vector-effect:non-scaling-stroke}
 [data-wire] #Alarm>:not(#Tip){fill:var(--page);stroke:var(--print);stroke-width:1;vector-effect:non-scaling-stroke}
+/* The tip's outline is in its own colour, so its sides line up with the rest of the hand. */
+[data-wire] #Tip{stroke:var(--tip);stroke-width:1;vector-effect:non-scaling-stroke}
 </style></head><body><main><svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Braun AB 2 alarm clock showing the current time, alarm hand at 6" viewBox="0 0 652.721 811.947">
   <defs>
     <style>

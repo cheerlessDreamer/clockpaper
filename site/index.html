@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clockpaper: classic Braun clocks as live Mac wallpaper</title>
+<meta name="description" content="Classic Braun clocks and watches, keeping time as your Mac’s wallpaper. Free.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ece7de" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Clockpaper">
+<meta property="og:description" content="Classic Braun clocks and watches, keeping time as your Mac’s wallpaper.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="SITE_URL/">
+<meta property="og:image" content="SITE_URL/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+/* The clocks' own colours. The accent is the second hand's, and only the download button shares it. */
+:root{--page:#ece7de;--ink:#1d1d1b;--quiet:#52514d;--accent:#ed8008;--accent-hover:#f7901d;--accent-press:#d97305;--metal:#b9bab9;--metal-light:#eeeeec;--metal-dark:#858685;--edge:clamp(20px,2.6vw,36px)}
+@media (prefers-color-scheme:dark){:root{--page:#141413;--ink:#f4f4f1;--accent:#f6b40e;--accent-hover:#ffc42e;--accent-press:#e5a605;--quiet:#a3a29c;--metal:#4b4c4d;--metal-light:#77787a;--metal-dark:#3a3b3c}}
+*{box-sizing:border-box}
+html{background:var(--page);color:var(--ink);font:16px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100svh;display:flex;flex-direction:column}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:var(--edge) var(--edge) 0}
+h1{margin:0;font-size:1.5rem;line-height:1.2;font-weight:500;letter-spacing:-.02em}
+/* The icon has its own clear margin, which the negative one takes back. */
+.name{display:flex;align-items:center;gap:8px}
+.name img{flex:none;margin:-2px 0 -2px -5px}
+header p{margin:2px 0 0;color:var(--quiet);text-wrap:balance}
+.get{position:relative;flex:none;display:flex;gap:1px}
+.download,.more{background:var(--accent);color:#1d1d1b}
+.download{padding:10px 14px 10px 20px;border-radius:99px 0 0 99px;font-weight:500;text-decoration:none}
+.more{display:flex;align-items:center;padding:0 15px 0 11px;border:0;border-radius:0 99px 99px 0;cursor:pointer}
+.more svg{width:10px}
+.download:hover,.more:hover,.more[aria-expanded=true]{background:var(--accent-hover)}
+.download:active,.more:active{background:var(--accent-press)}
+.brew{position:absolute;z-index:2;top:calc(100% + 8px);right:0;width:max-content;max-width:calc(100vw - 2*var(--edge));padding:14px 16px;border-radius:16px;background:var(--page);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent),0 12px 32px rgba(0,0,0,.22)}
+.brew[hidden]{display:none}
+.brew div{display:flex;justify-content:space-between;font-size:.875rem}
+.brew button{margin:-6px -8px;padding:6px 8px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-weight:500;cursor:pointer}
+.brew button:hover{text-decoration:underline;text-underline-offset:.2em}
+.brew code{display:block;margin-top:8px;color:var(--quiet);font:.8125rem/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:28px 0}
+/* Everything in the laptop is measured in hundredths of its width. */
+.laptop{font-size:calc(min(92vw,1240px,(100svh - 270px)*1.72)/100);width:100em}
+.lid{width:84em;margin:auto;padding:1em 1em 1.5em;border-radius:2.4em 2.4em 0 0;background:#060606;box-shadow:inset 0 0 0 .18em var(--metal-dark),inset 0 0 0 .3em #000}
+.screen{position:relative;aspect-ratio:1512/982;overflow:hidden;border-radius:1.2em 1.2em 0 0;background:var(--page)}
+.screen::after{content:"";position:absolute;top:-1px;left:50%;width:10em;height:1.75em;margin-left:-5em;border-radius:0 0 .7em .7em;background:#060606}
+.screen iframe{position:absolute;top:0;left:0;width:1130px;height:734px;border:0;transform-origin:0 0;pointer-events:none;transition:opacity .25s}
+.screen iframe.waiting{opacity:0}
+.base{position:relative;height:2.1em;border-radius:.25em .25em 2em 2em/.25em .25em 1.5em 1.5em;background:linear-gradient(var(--metal-light),var(--metal) 22%,var(--metal) 60%,var(--metal-dark))}
+.base::after{content:"";position:absolute;top:0;left:50%;width:14em;height:.8em;margin-left:-7em;border-radius:0 0 .8em .8em;background:linear-gradient(90deg,var(--metal-dark),var(--metal) 12%,var(--metal) 88%,var(--metal-dark))}
+
+.picker{position:relative}
+.picker button{display:flex;align-items:center;gap:8px;width:100%;padding:4px 14px 4px 8px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;white-space:nowrap;cursor:pointer}
+.picker img{display:block;width:48px;height:40px}
+.picker button:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent)}
+.picker [aria-selected=true]{box-shadow:inset 0 0 0 1.5px var(--ink)!important}
+.picker>button svg{width:10px;margin-left:2px}
+.menu{position:absolute;z-index:1;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);overflow-y:auto;padding:6px;border-radius:16px;background:var(--page);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent),0 12px 32px rgba(0,0,0,.22)}
+.menu[hidden]{display:none}
+.menu button:focus-visible{outline-offset:-2px}
+
+@media (max-width:480px){.name{align-items:flex-start}.name img{width:44px;height:44px;margin-left:-4px}.download{padding:9px 10px 9px 16px;font-size:.875rem}.download span{display:none}.more{padding:0 13px 0 9px}header{gap:12px}header p{font-size:.875rem}}
+@media (max-width:359px){h1{font-size:1.25rem}.name{gap:4px}.name img{width:36px;height:36px}}
+
+footer{padding:0 var(--edge) 20px;color:var(--quiet);font-size:.8125rem;text-align:center;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="name">
+    <img src="icon.png" width="56" height="56" alt="">
+    <div>
+      <h1>Clockpaper</h1>
+      <p>Braun clocks as live Mac wallpaper</p>
+    </div>
+  </div>
+  <div class="get">
+    <a class="download" href="https://github.com/cheerlessDreamer/clockpaper/releases/latest/download/Clockpaper.dmg">Download<span> for Mac</span></a>
+    <button type="button" class="more" aria-label="Other ways to install" aria-expanded="false" aria-controls="brew"><svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+    <div class="brew" id="brew" hidden>
+      <div>Homebrew <button type="button" aria-live="polite">Copy</button></div>
+      <code>brew install --cask cheerlessDreamer/tap/clockpaper</code>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="laptop">
+    <div class="lid"><div class="screen"><iframe src="Clocks/ab2/index.html" title="AB 2, showing the time" tabindex="-1"></iframe></div></div>
+    <div class="base"></div>
+  </div>
+  <div class="picker">
+    <button type="button" class="current" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu"></button>
+    <div class="menu" id="menu" role="listbox" aria-label="Clocks" hidden></div>
+  </div>
+</main>
+
+<footer>Available for macOS 13 or later. An unofficial and <a href="https://github.com/cheerlessDreamer/clockpaper">open source</a> tribute.</footer>
+
+<script type="module">
+const clocks = [["ab1", "AB 1"], ["ab2", "AB 2"], ["ab11", "AB 11"], ["abr21", "ABR 21"], ["phase2", "phase 2"], ["aw10", "AW 10"], ["aw20", "AW 20"],
+  ["aw20?plain", "AW 20", "AW 20, no numerals"], ["aw24", "AW 24"], ["dw20", "DW 20"], ["abw21", "ABW 21"], ["abw41", "ABW 41"]]
+  .map(([id, name, title = name]) => ({ id, name, title, hash: `#${id.replace("?", "-")}` }));
+const first = clocks[1], screen = document.querySelector(".screen"), current = document.querySelector(".current"), menu = document.querySelector(".menu");
+let chosen = first, frame = screen.querySelector("iframe");
+
+function label({ id, name }) {
+  const [folder, variant] = id.split("?"), file = `Clocks/${folder}/drawing${variant ? `-${variant}` : ""}`;
+  return `<picture><source srcset="${file}-dark.svg" media="(prefers-color-scheme: dark)"><img src="${file}.svg" width="48" height="40" alt=""></picture>${name}`;
+}
+for (const clock of clocks) {
+  const option = clock.option = document.createElement("button");
+  option.type = "button";
+  option.role = "option";
+  option.tabIndex = -1;
+  option.ariaLabel = clock.title;
+  option.innerHTML = label(clock);
+  option.onclick = () => { history.replaceState(null, "", clock === first ? location.pathname : clock.hash); show(clock); toggle(false); };
+  menu.append(option);
+}
+
+function name() {
+  current.innerHTML = `${label(chosen)}<svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>`;
+  current.ariaLabel = `Clock: ${chosen.title}`;
+  for (const clock of clocks) clock.option.ariaSelected = String(clock === chosen);
+}
+function show(clock) {
+  if (clock === chosen) return;
+  chosen = clock;
+  name();
+  const [folder, query] = clock.id.split("?"), old = [...screen.querySelectorAll("iframe")], next = frame = document.createElement("iframe");
+  next.title = `${clock.title}, showing the time`;
+  next.tabIndex = -1;
+  next.className = "waiting";
+  next.src = `Clocks/${folder}/index.html${query ? `?${query}` : ""}`;
+  // The old clock stays until the new one is ready, so the screen never flashes empty.
+  next.onload = () => {
+    if (frame !== next) return;
+    next.classList.remove("waiting");
+    if (clock.id === "abw21") showPressure(next);
+    setTimeout(() => old.forEach((each) => each.remove()), 250);
+  };
+  screen.append(next);
+  fit();
+}
+
+// The clocks run in a desktop of a fixed size, which is scaled to the laptop's screen.
+function fit() { for (const each of screen.children) each.style.transform = `scale(${screen.clientWidth / 1130})`; }
+new ResizeObserver(fit).observe(screen);
+
+// The air pressure in Kronberg, where Braun has its headquarters. Without a reading the needles stay hidden, as in the app.
+async function showPressure(frame) {
+  try {
+    const reply = await fetch("https://api.open-meteo.com/v1/forecast?latitude=50.2&longitude=8.5&current=pressure_msl&hourly=pressure_msl&past_hours=3&forecast_hours=1");
+    const { current, hourly } = await reply.json();
+    frame.contentWindow?.showPressure?.(current.pressure_msl, hourly.pressure_msl[0]);
+  } catch {}
+}
+
+function toggle(open, back = true) {
+  menu.hidden = !open;
+  menu.style.maxHeight = `${Math.max(200, current.getBoundingClientRect().top - 18)}px`;     // no taller than the room above
+  current.ariaExpanded = String(open);
+  if (open) chosen.option.focus(); else if (back) current.focus();
+}
+current.onclick = () => toggle(menu.hidden);
+current.onkeydown = (event) => { if (["ArrowUp", "ArrowDown"].includes(event.key)) { event.preventDefault(); toggle(true); } };
+menu.onkeydown = (event) => {
+  const options = [...menu.children], at = options.indexOf(document.activeElement), last = options.length - 1;
+  const to = { ArrowDown: Math.min(last, at + 1), ArrowUp: Math.max(0, at - 1), Home: 0, End: last }[event.key];
+  if (to !== undefined) { event.preventDefault(); options[to].focus(); }
+  if (event.key === "Escape") toggle(false);
+  if (event.key === "Tab") toggle(false);
+};
+addEventListener("pointerdown", (event) => { if (!menu.hidden && !event.target.closest(".picker")) toggle(false, false); });
+
+const get = document.querySelector(".get"), more = document.querySelector(".more"), brew = document.querySelector(".brew"), copy = brew.querySelector("button");
+function showBrew(open) {
+  brew.hidden = !open;
+  more.ariaExpanded = String(open);
+  copy.textContent = "Copy";
+}
+more.onclick = () => showBrew(brew.hidden);
+copy.onclick = async () => {
+  const command = brew.querySelector("code");
+  try {
+    await navigator.clipboard.writeText(command.textContent);
+    copy.textContent = "Copied";
+  } catch { getSelection().selectAllChildren(command); }     // ready for the visitor to copy
+};
+get.onkeydown = (event) => { if (event.key === "Escape" && !brew.hidden) { showBrew(false); more.focus(); } };
+get.addEventListener("focusout", (event) => { if (event.relatedTarget && !get.contains(event.relatedTarget)) showBrew(false); });
+addEventListener("pointerdown", (event) => { if (!get.contains(event.target)) showBrew(false); });
+
+const linked = () => clocks.find((clock) => clock.hash === location.hash) ?? first;
+addEventListener("hashchange", () => show(linked()));
+name();
+fit();
+show(linked());
+</script>
+</body>
+</html>

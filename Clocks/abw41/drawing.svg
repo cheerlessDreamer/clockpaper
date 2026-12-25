@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="144" height="120" viewBox="0 0 144 120" fill="none" stroke="#1d1d1b" stroke-width="1.25">
-<rect x="0" y="0" width="144" height="120" fill="#d8d8d5" stroke="none"/>
+<rect x="0" y="0" width="144" height="120" fill="#ece7de" stroke="none"/>
 <circle cx="72" cy="60" r="50"/><circle cx="72" cy="60" r="36.5"/><path d="M72 20L72 13.5M92 25.36L95.25 19.73M106.64 40L112.27 36.75M112 60L118.5 60M106.64 80L112.27 83.25M92 94.64L95.25 100.27M72 100L72 106.5M52 94.64L48.75 100.27M37.36 80L31.73 83.25M32 60L25.5 60M37.36 40L31.73 36.75M52 25.36L48.75 19.73" stroke-width="2.2"/>
 <path d="M72 60L47.07 42.67" stroke-width="3.6"/>
 <path d="M72 60L103.66 39.91" stroke-width="2.4"/>

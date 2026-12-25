@@ -1,13 +1,13 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AB 1</title>
 <style>
 :root{--page:#141413;--text:#8f8e89;--print:#f4f4f1;--second:#f6b40e;--tip:#00cc01;--hand-shadow:rgba(0,0,0,.55)}
-@media (prefers-color-scheme:light){:root{--page:#d8d8d5;--text:#6b6a66;--print:#1d1d1b;--hand-shadow:rgba(0,0,0,.22)}}
+@media (prefers-color-scheme:light){:root{--page:#ece7de;--second:#ed8008;--text:#6b6a66;--print:#1d1d1b;--hand-shadow:rgba(0,0,0,.22)}}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--page)}
 svg{position:absolute;width:420px;height:420px;overflow:visible;fill:var(--print)}
 .line{fill:none;stroke:var(--print);stroke-width:var(--line,1)}
 #Hands{filter:drop-shadow(2px 3px 2px var(--hand-shadow))}
 #Alarm .line{fill:var(--page)}
-#Tip{fill:var(--tip)}
+#Alarm #Tip{fill:var(--tip);stroke:var(--tip)}
 #Second{fill:var(--second)}
 #HubShadow{fill:#000;opacity:.2;filter:blur(.8px)}
 </style></head><body>
@@ -64,7 +64,7 @@ svg{position:absolute;width:420px;height:420px;overflow:visible;fill:var(--print
     </g>
   </g>
   <g id="Hands">
-    <g id="Alarm" transform="rotate(180)"><rect class="line" x="-3" y="-115" width="6" height="115"/><path id="Tip" d="M-3.5 -115V-136.5a.5 .5 0 0 1 .5 -.5H3a.5 .5 0 0 1 .5 .5V-115Z"/></g>
+    <g id="Alarm" transform="rotate(180)"><rect class="line" x="-3" y="-115" width="6" height="115"/><rect class="line" id="Tip" x="-3" y="-136.5" width="6" height="21.5"/></g>
     <g id="Hour"><rect x="-7" y="-138" width="14" height="145" rx="7"/></g>
     <g id="Minute"><rect x="-5" y="-173" width="10" height="178" rx="5"/></g>
     <g id="Second">

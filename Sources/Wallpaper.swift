@@ -48,7 +48,8 @@ final class Wallpaper: ObservableObject {
     private static let showsNameKey = "showsName"
     private static let appearanceKey = "appearance"
     private static let sizeKey = "size"
-    private static let menuBarIconKey = "showsMenuBarIcon"
+    private static let menuBarIconKey = "menuBarIcon"
+    private static let oldMenuBarIconKey = "showsMenuBarIcon"    // on or off, up to 1.0.1
     private static let intervalKey = "changeInterval"
     private static let nextChangeKey = "nextChange"
 
@@ -81,8 +82,8 @@ final class Wallpaper: ObservableObject {
         }
     }
 
-    @Published var showsMenuBarIcon: Bool {
-        didSet { UserDefaults.standard.set(showsMenuBarIcon, forKey: Self.menuBarIconKey) }
+    @Published var menuBarIcon: MenuBarIcon {
+        didSet { UserDefaults.standard.set(menuBarIcon.rawValue, forKey: Self.menuBarIconKey) }
     }
 
     @Published var size: ClockSize {
@@ -116,7 +117,8 @@ final class Wallpaper: ObservableObject {
         self.gallery = gallery
         showsName = UserDefaults.standard.object(forKey: Self.showsNameKey) as? Bool ?? true
         appearance = UserDefaults.standard.string(forKey: Self.appearanceKey).flatMap(Appearance.init) ?? .system
-        showsMenuBarIcon = UserDefaults.standard.bool(forKey: Self.menuBarIconKey)
+        menuBarIcon = UserDefaults.standard.string(forKey: Self.menuBarIconKey).flatMap(MenuBarIcon.init)
+            ?? (UserDefaults.standard.bool(forKey: Self.oldMenuBarIconKey) ? .colour : .off)
         size = UserDefaults.standard.string(forKey: Self.sizeKey).flatMap(ClockSize.init) ?? .medium
         changeInterval = ChangeInterval(rawValue: UserDefaults.standard.integer(forKey: Self.intervalKey)) ?? .never
     }

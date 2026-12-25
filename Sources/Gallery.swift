@@ -48,7 +48,7 @@ struct Gallery {
     }
 
     /// The small drawing for the settings window: a simple outline made for that size, not a picture of the page.
-    /// The files are in light colours. The dark ones are the same drawings with the pages' dark ink and paper.
+    /// The files are in light colours. The dark ones are the same drawings with the pages' dark ink, paper and second hand.
     func drawing(for clock: Clock) -> (light: NSImage?, dark: NSImage?) {
         let parts = clock.id.split(separator: "?").map(String.init)
         let name = (["drawing"] + parts.dropFirst()).joined(separator: "-") + ".svg"
@@ -56,7 +56,8 @@ struct Gallery {
         guard let light = try? String(contentsOf: file, encoding: .utf8) else { return (nil, nil) }
         let dark = light
             .replacingOccurrences(of: "#1d1d1b", with: "#f4f4f1")
-            .replacingOccurrences(of: "#d8d8d5", with: "#141413")
+            .replacingOccurrences(of: "#ece7de", with: "#141413")
+            .replacingOccurrences(of: "#ed8008", with: "#f6b40e")
         return (NSImage(data: Data(light.utf8)), NSImage(data: Data(dark.utf8)))
     }
 

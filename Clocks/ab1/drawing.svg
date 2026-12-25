@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="144" height="120" viewBox="0 0 144 120" fill="none" stroke="#1d1d1b" stroke-width="1.25">
-<rect x="0" y="0" width="144" height="120" fill="#d8d8d5" stroke="none"/>
+<rect x="0" y="0" width="144" height="120" fill="#ece7de" stroke="none"/>
 <rect x="30" y="18" width="84" height="84" rx="4"/><circle cx="72" cy="60" r="38"/><path d="M72 29L72 25.5M87.5 33.15L89.25 30.12M98.85 44.5L101.88 42.75M103 60L106.5 60M98.85 75.5L101.88 77.25M87.5 86.85L89.25 89.88M72 91L72 94.5M56.5 86.85L54.75 89.88M45.15 75.5L42.12 77.25M41 60L37.5 60M45.15 44.5L42.12 42.75M56.5 33.15L54.75 30.12" stroke-width="1.8"/>
 <path d="M72 60L52.49 46.44" stroke-width="3.6"/>
 <path d="M72 60L96.62 44.38" stroke-width="2.4"/>
 <path d="M72 60L72 82.32" stroke-width="1.25"/><path d="M72 82.32L72 88.8" stroke-width="2.6" stroke="#00cc01"/>
-<path d="M72 60L52.96 86.21" stroke-width="1.25" stroke="#f6b40e"/><path d="M72 60L76.23 54.18" stroke-width="3" stroke="#f6b40e" stroke-linecap="round"/><circle cx="72" cy="60" r="4" fill="#f6b40e" stroke="none"/>
+<path d="M72 60L52.96 86.21" stroke-width="1.25" stroke="#ed8008"/><path d="M72 60L76.23 54.18" stroke-width="3" stroke="#ed8008" stroke-linecap="round"/><circle cx="72" cy="60" r="4" fill="#ed8008" stroke="none"/>
 </svg>

@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-label="Clock hands showing just after nine minutes past ten">
 <!-- The AB 2's hands, with its shapes, colours and tick. They start at 10:09:36 and run at the right speed. -->
 <style>
-svg{--page:#d8d8d5;--ink:#1d1d1b;--shadow:rgba(0,0,0,.22)}
-@media (prefers-color-scheme:dark){svg{--page:#141413;--ink:#f4f4f1;--shadow:rgba(0,0,0,.55)}}
+svg{--page:#ece7de;--ink:#1d1d1b;--second:#ed8008;--shadow:rgba(0,0,0,.22)}
+@media (prefers-color-scheme:dark){svg{--page:#141413;--ink:#f4f4f1;--second:#f6b40e;--shadow:rgba(0,0,0,.55)}}
 .page{fill:var(--page)}
 .hands{filter:drop-shadow(2px 3px 2px var(--shadow))}
 .ink{fill:var(--ink)}
 .alarm{fill:var(--page);stroke:var(--ink);stroke-width:1.5}
 .tip{fill:#00cc01}
 .glow{fill:#cebf7c}
-.second{fill:#f6b40e}
+.second{fill:var(--second)}
 .turn{animation:turn linear infinite}
 @keyframes turn{to{transform:rotate(1turn)}}
 .tick{animation:tick 1s linear infinite}

@@ -8,7 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let updates = Updates()
     private var settings: NSWindow?
     private var appearanceChange: AnyCancellable?
-    private var menuBarIcon: NSStatusItem?
+    private var menuBarItem: NSStatusItem?
     private var menuBarIconChange: AnyCancellable?
 
     // Keeps App Nap from throttling this process while it is in the background (which is almost always).
@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let atLogin = wasLaunchedAtLogin
         log.notice("launched \(atLogin ? "at login" : "by hand", privacy: .public)")
         wallpaper.start()
-        menuBarIconChange = wallpaper.$showsMenuBarIcon.sink { [weak self] in self?.setMenuBarIcon(shown: $0) }
+        menuBarIconChange = wallpaper.$menuBarIcon.sink { [weak self] in self?.setMenuBarIcon($0) }
         if !atLogin { showSettings() }
     }
 
@@ -46,19 +46,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     // MARK: Menu bar icon
 
-    private func setMenuBarIcon(shown: Bool) {
-        guard shown != (menuBarIcon != nil) else { return }
-        if let icon = menuBarIcon {
-            NSStatusBar.system.removeStatusItem(icon)
-            menuBarIcon = nil
+    private func setMenuBarIcon(_ style: MenuBarIcon) {
+        guard style != .off else {
+            if let item = menuBarItem { NSStatusBar.system.removeStatusItem(item) }
+            menuBarItem = nil
             return
         }
-        let icon = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        icon.button?.image = NSImage(systemSymbolName: "clock", accessibilityDescription: "Clockpaper settings")
-        icon.button?.toolTip = "Clockpaper settings"
-        icon.button?.target = self
-        icon.button?.action = #selector(showSettings)
-        menuBarIcon = icon
+        let item = menuBarItem ?? NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        menuBarItem = item
+        guard let button = item.button else { return }
+        button.image = style.image
+        button.toolTip = "Clockpaper settings"
+        button.target = self
+        button.action = #selector(showSettings)
+        button.subviews.filter { $0 is SecondHand }.forEach { $0.removeFromSuperview() }
+        if style == .colour { button.addSubview(SecondHand(centredIn: button)) }
     }
 
     // MARK: Settings window

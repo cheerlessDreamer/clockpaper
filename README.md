@@ -16,8 +16,8 @@ It needs macOS 13 or later. Open the app again at any time to change the clock.
 
 ## Privacy
 
-Only the ABW 21 needs your location, for its barometer. While it is showing, your position, rounded to about 10 km, is
-sent to [Open-Meteo](https://open-meteo.com) for the air pressure.
+Only the ABW 21 needs your location in order for the barometer to show the correct pressure. While it is showing, your
+position, rounded to about 10 km, is sent to [Open-Meteo](https://open-meteo.com).
 
 ## Build
 
