@@ -19,6 +19,10 @@ It needs macOS 13 or later. Open the app again at any time to change the clock.
 Only the ABW 21 needs your location in order for the barometer to show the correct pressure. While it is showing, your
 position, rounded to about 10 km, is sent to [Open-Meteo](https://open-meteo.com).
 
+## Feedback
+
+Something wrong or missing? [Open an issue](https://github.com/cheerlessDreamer/clockpaper/issues).
+
 ## Build
 
 With Xcode installed, run `./build.sh`.

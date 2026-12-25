@@ -144,15 +144,20 @@ struct SettingsView: View {
             .formStyle(.grouped)
             .scrollDisabled(true)
             .frame(width: 560)
-            Text("An unofficial tribute to the clocks of Dietrich Lubs and Dieter Rams. [See it on GitHub](https://github.com/cheerlessDreamer/clockpaper)")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .padding(.bottom, 16)
+            VStack(spacing: 4) {
+                Text("An unofficial tribute to the clocks of Dietrich Lubs and Dieter Rams.")
+                Text("Made by [Danny Taylor](https://dannytaylor.io). [See it on GitHub](https://github.com/cheerlessDreamer/clockpaper)")
+            }
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .padding(.bottom, 16)
             HStack {
                 if updates.isAvailable {
                     Button("Check for Updates…", action: updates.check).disabled(!updates.canCheck)
                 }
-                Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+                Button("Send Feedback…", action: Feedback.write)
+                    .help("Writes an email to \(Feedback.address).")
+                Text("Version \(Bundle.main.version)")
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button("Quit Clockpaper") { NSApp.terminate(nil) }
