@@ -30,7 +30,7 @@ for entry in entries {
         // A fixed time, lines that survive being made small, and straps that fade out before the edge.
         config.userContentController.addUserScript(WKUserScript(source: """
             const Real = Date;
-            Date = class extends Real { constructor(...a) { a.length ? super(...a) : super(2026, 9, 9, 10, 9, 36, 900); } };
+            Date = class extends Real { constructor(...a) { a.length ? super(...a) : super(2026, 9, 9, 10, 9, 36, 450); } };
             """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.addUserScript(WKUserScript(source: """
             const style = document.createElement("style");

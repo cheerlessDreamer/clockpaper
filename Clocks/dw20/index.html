@@ -52,20 +52,24 @@ const LIT = ["012345", "12", "01346", "01236", "1256", "02356", "023456", "012",
 const LEFT = [-90, -50, 19, 60], TOP = -33;
 const digits = document.getElementById("Digits");
 digits.innerHTML = LEFT.map((x) => `<path transform="translate(${x} ${TOP})"/>`).join("") +
-  `<rect x="-4.5" y="${TOP + H - 14}" width="7.5" height="14" rx=".5"/>`;
-const cells = digits.querySelectorAll("path");
+  `<rect id="Point" x="-4.5" y="${TOP + H - 14}" width="7.5" height="14" rx=".5"/>`;
+const cells = digits.querySelectorAll("path"), point = document.getElementById("Point");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 placeDrawing(document.querySelector("svg"), 420, 420, [450, 530]);
 
 let shown = "";
 function draw() {
   const now = new Date();
+  // The point blinks once a second: on for the first half, off for the second.
+  point.style.visibility = still.matches || now.getMilliseconds() < 500 ? "visible" : "hidden";
   const text = String(now.getHours()).padStart(2) + String(now.getMinutes()).padStart(2, "0");
   if (text === shown) return;
   shown = text;
   cells.forEach((cell, i) => cell.setAttribute("d", text[i] === " " ? "" : [...LIT[text[i]]].map((n) => SEGMENTS[n]).join("")));
 }
-setInterval(draw, 200);
+// Runs just after every half second, so that the blink keeps step with the real seconds.
+function tick() { draw(); setTimeout(tick, 502 - (Date.now() % 500)); }
 document.addEventListener("visibilitychange", draw);
-draw();
+tick();
 </script></body></html>
