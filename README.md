@@ -2,6 +2,8 @@
 
 Classic Braun clocks and watches as live wallpaper for your Mac. They tell the time.
 
+See them running at [clockpaper.app](https://clockpaper.app).
+
 ![Clock hands at just after nine minutes past ten](docs/hands.svg)
 
 ## Install
