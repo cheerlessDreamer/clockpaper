@@ -53,8 +53,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return
         }
         let icon = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        icon.button?.image = NSImage(systemSymbolName: "clock", accessibilityDescription: "Braun Wallpaper settings")
-        icon.button?.toolTip = "Braun Wallpaper settings"
+        icon.button?.image = NSImage(systemSymbolName: "clock", accessibilityDescription: "Clockpaper settings")
+        icon.button?.toolTip = "Clockpaper settings"
         icon.button?.target = self
         icon.button?.action = #selector(showSettings)
         menuBarIcon = icon
@@ -73,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let tabs = SettingsTabs()
         let window = NSWindow(contentViewController: NSHostingController(
             rootView: SettingsView(wallpaper: wallpaper, tabs: tabs)))
-        window.title = "Braun Wallpaper"
+        window.title = "Clockpaper"
         window.titleVisibility = .hidden // the tabs take its place
         window.styleMask = [.titled, .closable]
         window.toolbar = tabs.makeToolbar()

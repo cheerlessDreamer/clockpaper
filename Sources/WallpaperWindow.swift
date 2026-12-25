@@ -2,8 +2,8 @@ import AppKit
 import OSLog
 import WebKit
 
-// View with: log stream --predicate 'subsystem == "local.braunwallpaper"'
-let log = Logger(subsystem: "local.braunwallpaper", category: "wallpaper")
+// View with: log stream --predicate 'subsystem == "io.dannytaylor.clockpaper"'
+let log = Logger(subsystem: "io.dannytaylor.clockpaper", category: "wallpaper")
 
 extension NSScreen {
     var displayID: CGDirectDisplayID? {
@@ -84,7 +84,7 @@ final class WallpaperWindow: NSWindow, WKNavigationDelegate {
         if object.responds(to: NSSelectorFromString(setter)) {
             object.setValue(false, forKey: key)
         } else {
-            NSLog("BraunWallpaper: %@ not available", key)
+            NSLog("Clockpaper: %@ not available", key)
         }
     }
 

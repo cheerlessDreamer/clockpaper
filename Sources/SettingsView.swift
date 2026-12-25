@@ -140,7 +140,7 @@ struct SettingsView: View {
             .frame(width: 560)
             HStack {
                 Spacer()
-                Button("Quit Braun Wallpaper") { NSApp.terminate(nil) }
+                Button("Quit Clockpaper") { NSApp.terminate(nil) }
                     .help("Quits and removes the wallpaper. Closing this window leaves it running.")
             }
             .padding([.horizontal, .bottom], 24)
