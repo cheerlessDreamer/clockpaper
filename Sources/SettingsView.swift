@@ -119,6 +119,8 @@ struct SettingsView: View {
                         ForEach(ChangeInterval.allCases, id: \.self) { Text($0.title) }
                     }
                     Toggle("Show wallpaper", isOn: $wallpaper.isVisible)
+                    Toggle("Show menu bar icon", isOn: $wallpaper.showsMenuBarIcon)
+                        .help("Click the icon to open this window.")
                     Toggle("Launch at login", isOn: Binding(
                         get: { wallpaper.launchesAtLogin }, set: wallpaper.setLaunchesAtLogin))
                 }

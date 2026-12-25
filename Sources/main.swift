@@ -1,11 +1,14 @@
 import Combine
 import SwiftUI
 
-/// There is no menu bar or Dock icon. Opening the app, even when it is already running, shows the settings window.
+/// There is no Dock icon, and a menu bar icon only if asked for. Opening the app, even when it is already running,
+/// shows the settings window.
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let wallpaper: Wallpaper
     private var settings: NSWindow?
     private var appearanceChange: AnyCancellable?
+    private var menuBarIcon: NSStatusItem?
+    private var menuBarIconChange: AnyCancellable?
 
     // Keeps App Nap from throttling this process while it is in the background (which is almost always).
     private var activity: NSObjectProtocol?
@@ -23,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let atLogin = wasLaunchedAtLogin
         log.notice("launched \(atLogin ? "at login" : "by hand", privacy: .public)")
         wallpaper.start()
+        menuBarIconChange = wallpaper.$showsMenuBarIcon.sink { [weak self] in self?.setMenuBarIcon(shown: $0) }
         if !atLogin { showSettings() }
     }
 
@@ -39,9 +43,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return event.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == OSType(keyAELaunchedAsLogInItem)
     }
 
+    // MARK: Menu bar icon
+
+    private func setMenuBarIcon(shown: Bool) {
+        guard shown != (menuBarIcon != nil) else { return }
+        if let icon = menuBarIcon {
+            NSStatusBar.system.removeStatusItem(icon)
+            menuBarIcon = nil
+            return
+        }
+        let icon = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        icon.button?.image = NSImage(systemSymbolName: "clock", accessibilityDescription: "Braun Wallpaper settings")
+        icon.button?.toolTip = "Braun Wallpaper settings"
+        icon.button?.target = self
+        icon.button?.action = #selector(showSettings)
+        menuBarIcon = icon
+    }
+
     // MARK: Settings window
 
-    private func showSettings() {
+    @objc private func showSettings() {
         let window = settings ?? makeSettings()
         settings = window
         NSApp.activate(ignoringOtherApps: true)
