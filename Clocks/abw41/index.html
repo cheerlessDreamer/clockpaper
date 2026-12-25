@@ -10,7 +10,7 @@ svg{position:absolute;width:420px;height:420px;overflow:visible;fill:var(--print
 #Hands{filter:drop-shadow(2px 3px 2px var(--hand-shadow))}
 #Hub{fill:var(--page)}
 </style></head><body>
-<!-- One unit is one pixel and the dial's centre is 0,0. Measured from a front-on photo. The lettering is outlined from
+<!-- The clock is shown 1.2 times as large as it is drawn here, and the dial's centre is 0,0. Measured from a front-on photo. The lettering is outlined from
      Akzidenz-Grotesk Next, so no font is needed; as on the clock, the 7 has a spur and the 2, 3 and 5 have level ends. -->
 <svg role="img" aria-label="Braun ABW 41 wall clock showing the current time">
   <circle class="line" r="210"/><circle class="line" r="194"/><circle class="line" r="153"/>
@@ -57,7 +57,7 @@ $("Ticks").innerHTML = Array.from({ length: 60 }, (_, i) => {
   return i % 5 ? mark(1.2, 204.5, 8.5) : mark(2.5, 204.5, 8.5) + mark(0.8, 192.5, 9);
 }).join("");
 
-placeDrawing(document.querySelector("svg"), 420, 420);
+placeDrawing(document.querySelector("svg"), 420, 420, undefined, 1.2);
 
 // There is no seconds hand, so once a second is plenty.
 const turn = (id, deg) => $(id).setAttribute("transform", `rotate(${deg.toFixed(3)})`);

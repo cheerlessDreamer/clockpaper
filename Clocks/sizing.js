@@ -59,8 +59,9 @@ function sharpen(svg, px, x = 0, y = 0) {
 }
 
 // Centres a drawing whose 0,0 is in its middle. room is the part that has to fit on the display, if not all of it.
-function placeDrawing(svg, width, height, room = [width, height]) {
-  const size = fitSize(...room), half = [width, height].map((n) => Math.round((n / 2) * size));
+// medium is how much larger than drawn the clock is at the Medium size.
+function placeDrawing(svg, width, height, room = [width, height], medium = 1) {
+  const size = medium * fitSize(...room.map((n) => n * medium)), half = [width, height].map((n) => Math.round((n / 2) * size));
   if (size !== 1) sharpen(svg, size);
   svg.style.setProperty("--line", 1 / size);     // one pixel at every size
   svg.style.width = `${half[0] * 2}px`;
