@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-label="Clock hands showing just after nine minutes past ten">
+<!-- The AB 2's hands, with its shapes, colours and tick. They start at 10:09:36 and run at the right speed. -->
+<style>
+svg{--page:#d8d8d5;--ink:#1d1d1b;--shadow:rgba(0,0,0,.22)}
+@media (prefers-color-scheme:dark){svg{--page:#141413;--ink:#f4f4f1;--shadow:rgba(0,0,0,.55)}}
+.page{fill:var(--page)}
+.hands{filter:drop-shadow(2px 3px 2px var(--shadow))}
+.ink{fill:var(--ink)}
+.alarm{fill:var(--page);stroke:var(--ink);stroke-width:1.5}
+.tip{fill:#00cc01}
+.glow{fill:#cebf7c}
+.second{fill:#f6b40e}
+.turn{animation:turn linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
+.tick{animation:tick 1s linear infinite}
+@keyframes tick{0%{transform:rotate(-6deg)}4%{transform:rotate(0)}5.4%{transform:rotate(0.99deg)}8.2%{transform:rotate(-0.68deg)}10.9%{transform:rotate(0.46deg)}13.7%{transform:rotate(-0.32deg)}16.5%{transform:rotate(0.22deg)}19.3%{transform:rotate(-0.15deg)}22.1%{transform:rotate(0.10deg)}24.8%{transform:rotate(-0.07deg)}27.6%{transform:rotate(0.05deg)}30.4%{transform:rotate(-0.03deg)}33.2%{transform:rotate(0.02deg)}36%,to{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.turn,.tick{animation:none}}
+</style>
+<rect class="page" width="1200" height="640" rx="16"/>
+<g class="hands" transform="translate(600 320)">
+<g transform="rotate(180)"><rect class="alarm" x="-4.64" y="-195.4" width="9.29" height="195.4"/><path class="tip" d="M-5.4 -195.4v-25.3a1 1 0 0 1 1 -1h8.8a1 1 0 0 1 1 1v25.3z"/></g>
+<g transform="rotate(304.8)"><g class="turn" style="animation-duration:43200s"><rect class="ink" x="-12.6" y="-222.7" width="25.2" height="222.7" rx="1.5"/><circle class="glow" cy="-210.5" r="7.8"/></g></g>
+<g transform="rotate(57.6)"><g class="turn" style="animation-duration:3600s"><rect class="ink" x="-7.5" y="-253.2" width="15" height="253.2" rx="1.5"/><rect class="glow" x="-4.2" y="-249" width="8.4" height="27.3" rx="1"/></g></g>
+<g transform="rotate(216)"><g class="turn" style="animation-duration:60s;animation-timing-function:steps(60)"><g class="tick"><path class="second" d="M-.94 -266.2h1.88a.6 .6 0 0 1 .6 .6L3.54 0h-7.08l2-265.6a.6 .6 0 0 1 .6 -.6z"/><path class="second" d="M-14.5 0v-36.4a14.5 14.5 0 0 1 29 0v36.4z" transform="translate(0 0)rotate(180)"/><circle class="second" r="28.3"/></g></g></g>
+</g>
+</svg>
