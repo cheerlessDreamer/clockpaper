@@ -49,9 +49,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func makeSettings() -> NSWindow {
-        let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(wallpaper: wallpaper)))
+        let tabs = SettingsTabs()
+        let window = NSWindow(contentViewController: NSHostingController(
+            rootView: SettingsView(wallpaper: wallpaper, tabs: tabs)))
         window.title = "Braun Wallpaper"
+        window.titleVisibility = .hidden // the tabs take its place
         window.styleMask = [.titled, .closable]
+        window.toolbar = tabs.makeToolbar()
+        window.toolbarStyle = .unifiedCompact
         window.isReleasedWhenClosed = false
         window.isRestorable = false
         window.collectionBehavior = .moveToActiveSpace

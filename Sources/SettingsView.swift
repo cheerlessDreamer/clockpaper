@@ -1,17 +1,68 @@
 import SwiftUI
 
-/// The gallery and the few settings there are.
+/// The settings window's two tabs, which sit in its title bar.
+final class SettingsTabs: NSObject, ObservableObject, NSToolbarDelegate {
+    enum Tab: Int, CaseIterable {
+        case clocks, options
+        var title: String { self == .clocks ? "Clocks" : "Options" }
+    }
+
+    @Published private(set) var selected = Tab.clocks
+    private static let item = NSToolbarItem.Identifier("tabs")
+
+    func makeToolbar() -> NSToolbar {
+        let toolbar = NSToolbar(identifier: "settings")
+        toolbar.delegate = self
+        toolbar.displayMode = .iconOnly
+        toolbar.allowsUserCustomization = false
+        toolbar.centeredItemIdentifiers = [Self.item]
+        return toolbar
+    }
+
+    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { [Self.item] }
+    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { [Self.item] }
+
+    func toolbar(
+        _ toolbar: NSToolbar, itemForItemIdentifier identifier: NSToolbarItem.Identifier, willBeInsertedIntoToolbar: Bool
+    ) -> NSToolbarItem? {
+        let titles = Tab.allCases.map(\.title)
+        let group = NSToolbarItemGroup(
+            itemIdentifier: identifier, titles: titles, selectionMode: .selectOne, labels: titles,
+            target: self, action: #selector(select))
+        group.controlRepresentation = .expanded
+        group.selectedIndex = selected.rawValue
+        return group
+    }
+
+    @objc private func select(_ group: NSToolbarItemGroup) {
+        selected = Tab(rawValue: group.selectedIndex) ?? .clocks
+    }
+}
+
+/// The gallery, with everything that is seldom changed on a tab of its own.
 struct SettingsView: View {
     @ObservedObject var wallpaper: Wallpaper
+    @ObservedObject var tabs: SettingsTabs
     @State private var chosenDisplay: String?    // nil is all displays
 
     // Unplugging the chosen display falls back to all of them.
     private var display: String? { wallpaper.displays.contains { $0.id == chosenDisplay } ? chosenDisplay : nil }
 
+    // The gallery stays in place behind the options, so the window keeps its size.
     var body: some View {
+        let showsClocks = tabs.selected == .clocks
+        clocks
+            .opacity(showsClocks ? 1 : 0)
+            .disabled(!showsClocks)
+            .accessibilityHidden(!showsClocks)
+            .overlay { if !showsClocks { options } }
+            .fixedSize()
+    }
+
+    private var clocks: some View {
         VStack(spacing: 20) {
             if wallpaper.displays.count > 1 { displayPicker }
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(180), spacing: 16), count: 3), spacing: 14) {
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(ClockTile.size.width), spacing: 16), count: 3), spacing: 14) {
                 ForEach(wallpaper.gallery.clocks, id: \.id) { clock in
                     ClockTile(
                         clock: clock, drawing: wallpaper.gallery.drawing(for: clock),
@@ -21,11 +72,8 @@ struct SettingsView: View {
                 }
             }
             if wallpaper.isLocationBlocked { locationNote }
-            Divider()
-            controls
         }
         .padding(24)
-        .fixedSize()
     }
 
     private var displayPicker: some View {
@@ -42,7 +90,7 @@ struct SettingsView: View {
 
     private var locationNote: some View {
         HStack {
-            Text("The barometer needs your location to show the air pressure.")
+            Text("The barometer needs your location.")
                 .foregroundStyle(.secondary)
             Spacer()
             Button("Location Settings…") {
@@ -53,38 +101,36 @@ struct SettingsView: View {
         }
     }
 
-    private var controls: some View {
-        VStack(spacing: 12) {
-            HStack {
-                Picker("Appearance", selection: $wallpaper.appearance) {
-                    ForEach(Appearance.allCases, id: \.self) { Text($0.title) }
+    private var options: some View {
+        VStack(spacing: 0) {
+            Form {
+                Section("Look") {
+                    Picker("Appearance", selection: $wallpaper.appearance) {
+                        ForEach(Appearance.allCases, id: \.self) { Text($0.title) }
+                    }
+                    Picker("Size", selection: $wallpaper.size) {
+                        ForEach(ClockSize.allCases, id: \.self) { Text($0.title) }
+                    }
+                    .help("A clock that wouldn’t fit on a display is made as large as fits.")
+                    Toggle("Show name", isOn: $wallpaper.showsName)
                 }
-                .pickerStyle(.segmented)
-                .fixedSize()
-                Spacer()
-                Picker("Change clock", selection: $wallpaper.changeInterval) {
-                    ForEach(ChangeInterval.allCases, id: \.self) { Text($0.title) }
+                Section("Behaviour") {
+                    Picker("Change clock", selection: $wallpaper.changeInterval) {
+                        ForEach(ChangeInterval.allCases, id: \.self) { Text($0.title) }
+                    }
+                    Toggle("Show wallpaper", isOn: $wallpaper.isVisible)
+                    Toggle("Launch at login", isOn: Binding(
+                        get: { wallpaper.launchesAtLogin }, set: wallpaper.setLaunchesAtLogin))
                 }
-                .fixedSize()
             }
+            .formStyle(.grouped)
+            .scrollDisabled(true)
             HStack {
-                Picker("Size", selection: $wallpaper.size) {
-                    ForEach(ClockSize.allCases, id: \.self) { Text($0.title) }
-                }
-                .pickerStyle(.segmented)
-                .fixedSize()
-                .help("A clock that wouldn’t fit on a display is made as large as fits.")
                 Spacer()
-            }
-            HStack(spacing: 18) {
-                Toggle("Show wallpaper", isOn: $wallpaper.isVisible)
-                Toggle("Show name", isOn: $wallpaper.showsName)
-                Toggle("Launch at login", isOn: Binding(
-                    get: { wallpaper.launchesAtLogin }, set: wallpaper.setLaunchesAtLogin))
-                Spacer()
-                Button("Quit") { NSApp.terminate(nil) }
+                Button("Quit Braun Wallpaper") { NSApp.terminate(nil) }
                     .help("Quits and removes the wallpaper. Closing this window leaves it running.")
             }
+            .padding([.horizontal, .bottom], 24)
         }
     }
 }
@@ -118,6 +164,8 @@ private struct BarometerInfo: View {
 }
 
 private struct ClockTile: View {
+    static let size = CGSize(width: 160, height: 133)
+
     let clock: Clock
     let drawing: (light: NSImage?, dark: NSImage?)
     let isSelected: Bool
@@ -130,7 +178,7 @@ private struct ClockTile: View {
             VStack(spacing: 7) {
                 Image(nsImage: (colorScheme == .dark ? drawing.dark : drawing.light) ?? NSImage())
                     .resizable()
-                    .frame(width: 180, height: 150)
+                    .frame(width: Self.size.width, height: Self.size.height)
                     .clipShape(shape)
                     .overlay(shape.strokeBorder(
                         Color.primary.opacity(isSelected ? 0.9 : isHovered ? 0.35 : 0.12), lineWidth: isSelected ? 2 : 1))
