@@ -142,6 +142,10 @@ struct SettingsView: View {
             .formStyle(.grouped)
             .scrollDisabled(true)
             .frame(width: 560)
+            Text("An unofficial tribute to the clocks of Dietrich Lubs and Dieter Rams. [See it on GitHub](https://github.com/cheerlessDreamer/clockpaper)")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .padding(.bottom, 16)
             HStack {
                 if updates.isAvailable {
                     Button("Check for Updates…", action: updates.check).disabled(!updates.canCheck)
