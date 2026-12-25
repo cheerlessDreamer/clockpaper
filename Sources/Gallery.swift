@@ -47,14 +47,17 @@ struct Gallery {
         return address.url ?? file
     }
 
-    /// The small drawings for the settings window, made by Tools/art.sh.
+    /// The small drawing for the settings window: a simple outline made for that size, not a picture of the page.
+    /// The files are in light colours. The dark ones are the same drawings with the pages' dark ink and paper.
     func drawing(for clock: Clock) -> (light: NSImage?, dark: NSImage?) {
         let parts = clock.id.split(separator: "?").map(String.init)
-        func image(_ look: String) -> NSImage? {
-            let name = (["drawing"] + parts.dropFirst() + [look]).joined(separator: "-")
-            return NSImage(contentsOf: root.appendingPathComponent(parts[0]).appendingPathComponent(name + ".png"))
-        }
-        return (image("light"), image("dark"))
+        let name = (["drawing"] + parts.dropFirst()).joined(separator: "-") + ".svg"
+        let file = root.appendingPathComponent(parts[0]).appendingPathComponent(name)
+        guard let light = try? String(contentsOf: file, encoding: .utf8) else { return (nil, nil) }
+        let dark = light
+            .replacingOccurrences(of: "#1d1d1b", with: "#f4f4f1")
+            .replacingOccurrences(of: "#d8d8d5", with: "#141413")
+        return (NSImage(data: Data(light.utf8)), NSImage(data: Data(dark.utf8)))
     }
 
     /// Falls back to the first clock if nothing is saved or the saved clock is no longer bundled.

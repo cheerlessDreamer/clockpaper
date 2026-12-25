@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="120" viewBox="0 0 144 120" fill="none" stroke="#1d1d1b" stroke-width="1.25">
+<rect x="0" y="0" width="144" height="120" fill="#d8d8d5" stroke="none"/>
+<path d="M58.4 38h27.2M58.4 82h27.2M72 38v44"/><circle cx="38" cy="60" r="30"/><circle cx="106" cy="60" r="30"/><path d="M21.38 76.62L19.26 78.74M15.65 67.26L12.8 68.19M14.79 56.32L11.83 55.85M18.99 46.19L16.56 44.42M27.33 39.06L25.97 36.39M38 36.5L38 33.5M48.67 39.06L50.03 36.39M57.01 46.19L59.44 44.42M61.21 56.32L64.17 55.85M60.35 67.26L63.2 68.19M54.62 76.62L56.74 78.74" stroke-width="1.6"/><path d="M106 36.5L106 33.5M117.75 39.65L119.25 37.05M126.35 48.25L128.95 46.75M129.5 60L132.5 60M126.35 71.75L128.95 73.25M117.75 80.35L119.25 82.95M106 83.5L106 86.5M94.25 80.35L92.75 82.95M85.65 71.75L83.05 73.25M82.5 60L79.5 60M85.65 48.25L83.05 46.75M94.25 39.65L92.75 37.05" stroke-width="1.6"/>
+<path d="M38 60L44.64 39.55" stroke-width="1.25"/><path d="M38 60L36.15 65.71" stroke-width="1.25"/><path d="M36.15 65.71L34.91 69.51" stroke-width="3" stroke-linecap="round"/><path d="M38 60L36.87 38.53" stroke-width="1.25" stroke="#f6b40e"/><circle cx="38" cy="60" r="3.2" fill="#f6b40e" stroke="none"/>
+<path d="M106 60L90.83 49.45" stroke-width="2.88"/>
+<path d="M106 60L125.15 47.85" stroke-width="1.92"/>
+<path d="M106 60L91.19 80.39" stroke-width="1.25" stroke="#f6b40e"/><path d="M106 60L109.29 55.47" stroke-width="2.4" stroke="#f6b40e" stroke-linecap="round"/><circle cx="106" cy="60" r="3.2" fill="#f6b40e" stroke="none"/>
+</svg>

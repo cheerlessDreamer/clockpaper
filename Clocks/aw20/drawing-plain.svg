@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="120" viewBox="0 0 144 120" fill="none" stroke="#1d1d1b" stroke-width="1.25">
+<rect x="0" y="0" width="144" height="120" fill="#d8d8d5" stroke="none"/>
+<path d="M45.6 27.3V10h4v6.4h44.8V10h4v17.3M45.6 92.7V110h4v-6.4h44.8v6.4h4V92.7M49.6 10V-2M94.4 10V-2M49.6 110v12M94.4 110v12"/>
+<circle cx="72" cy="60" r="42"/><rect x="114" y="55.7" width="3.5" height="8.6" rx="0.8"/><circle cx="72" cy="60" r="37"/><path d="M72 31.5L72 25M86.25 35.32L89.5 29.69M96.68 45.75L102.31 42.5M96.68 74.25L102.31 77.5M86.25 84.68L89.5 90.31M72 88.5L72 95M57.75 84.68L54.5 90.31M47.32 74.25L41.69 77.5M43.5 60L37 60M47.32 45.75L41.69 42.5M57.75 35.32L54.5 29.69" stroke-width="0.8"/>
+<rect x="92.5" y="56" width="11.5" height="8"/><path d="M87.3 56.6l4 3.4-4 3.4z" fill="#d5282f" stroke="none"/><path d="M72 60L53.03 46.82" stroke-width="3.6"/>
+<path d="M72 60L94.8 45.53" stroke-width="2.4"/>
+<path d="M72 60L53.48 85.48" stroke-width="1.25" stroke="#f6b40e"/><path d="M72 60L76.11 54.34" stroke-width="3" stroke="#f6b40e" stroke-linecap="round"/><circle cx="72" cy="60" r="4" fill="#f6b40e" stroke="none"/>
+</svg>

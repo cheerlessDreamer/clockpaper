@@ -5,14 +5,14 @@ cd "$(dirname "$0")"
 
 APP="BraunWallpaper.app"
 
-# Every clock in the manifest needs a page and its two small drawings, so a typo fails here and not as a blank desktop.
+# Every clock in the manifest needs a page and its small drawing, so a typo fails here and not as a blank desktop.
 ids=$(plutil -convert json -o - Clocks/clocks.json | /usr/bin/grep -oE '"id":"[^"]+"' | cut -d'"' -f4)
 [[ -n "$ids" ]] || { echo "No clocks in Clocks/clocks.json" >&2; exit 1; }
 for id in ${(f)ids}; do
   drawing="drawing"
   [[ $id == *\?* ]] && drawing+="-${id#*\?}"
-  for file in index.html $drawing-light.png $drawing-dark.png; do
-    [[ -f "Clocks/${id%%\?*}/$file" ]] || { echo "Missing Clocks/${id%%\?*}/$file (see Tools/art.sh)" >&2; exit 1; }
+  for file in index.html $drawing.svg; do
+    [[ -f "Clocks/${id%%\?*}/$file" ]] || { echo "Missing Clocks/${id%%\?*}/$file" >&2; exit 1; }
   done
 done
 
