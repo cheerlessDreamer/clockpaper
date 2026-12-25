@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DW 20</title>
+<style>
+:root{--page:#141413;--text:#8f8e89;--print:#f4f4f1;--hand-shadow:rgba(0,0,0,.55)}
+@media (prefers-color-scheme:light){:root{--page:#d8d8d5;--text:#6b6a66;--print:#1d1d1b;--hand-shadow:rgba(0,0,0,.22)}}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--page)}
+svg{position:absolute;overflow:visible;fill:var(--print)}
+.line{fill:none;stroke:var(--print);stroke-width:var(--line,1)}
+.cover{fill:var(--page)}
+#Fade stop{stop-color:var(--print)}
+</style></head><body>
+<!-- One unit is one pixel and the case's centre is 0,0. Measured from a front-on photo. -->
+<svg role="img" aria-label="Braun DW 20 digital wristwatch showing the current time">
+  <!-- The bracelet fades out over about four centimetres beyond the case. -->
+  <linearGradient id="Fade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-430" y2="430">
+    <stop offset="0" stop-opacity="0"/><stop offset=".07" stop-opacity=".2"/><stop offset=".14" stop-opacity=".65"/><stop offset=".21"/>
+    <stop offset=".79"/><stop offset=".86" stop-opacity=".65"/><stop offset=".93" stop-opacity=".2"/><stop offset="1" stop-opacity="0"/>
+  </linearGradient>
+  <path class="line" style="stroke:url(#Fade)" d="M-108 -430V-260M108 -430V-260M-108 430V260M108 430V260M-108 300H108M-108 -300H108M-108 340H108M-108 -340H108M-108 380H108M-108 -380H108M-108 420H108M-108 -420H108"/>
+  <path class="line" d="M-113 -177V-252a8 8 0 0 1 8 -8H105a8 8 0 0 1 8 8V-177M-113 177V252a8 8 0 0 0 8 8H105a8 8 0 0 0 8 -8V177"/>
+  <circle class="line cover" r="210"/><circle class="line" r="183"/>
+  <g id="Buttons">
+    <g transform="rotate(-14)"><rect class="line cover" x="195" y="-28" width="25" height="56" rx="5"/><path class="line" d="M213 -28V28"/></g>
+    <g transform="rotate(166)"><rect class="line cover" x="195" y="-28" width="25" height="56" rx="5"/><path class="line" d="M213 -28V28"/></g>
+  </g>
+  <rect class="line" x="-112" y="-61" width="224" height="102" rx="7"/><rect class="line" x="-105" y="-53" width="210" height="87" rx="4"/>
+  <g transform="translate(0 -130) scale(0.9) translate(-326.672 -228.83)">
+      <path d="M331.21,228.837h-2.591c-.055,0-.1-.045-.1-.1l-.006-6.808c0-.055-.045-.1-.1-.1h-3.437c-.055,0-.1.045-.1.1l.007,6.808c0,.055-.045.1-.1.1h-2.619c-.055,0-.1-.045-.1-.1l.006-19.474c0-1.446,1.051-2.637,2.497-2.819h4.221c1.438.153,2.53,1.345,2.53,2.791l-.006,19.502c0,.055-.045.1-.1.1ZM328.412,219.03c.055,0,.1-.045.1-.1v-9.019c-.02-.362-.305-.669-.673-.67l-2.251-.004c-.398,0-.706.293-.713.701v8.994c0,.055.045.1.1.1l3.437-.002Z"/>
+      <path d="M305.445,228.832l-5.697.004c-.055,0-.1-.045-.1-.1v-16.619c0-.055.045-.1.1-.1l5.577.019c1.534.002,2.75,1.279,2.75,2.8v3.236c.001.897-.344,1.723-1.03,2.286-.047.038-.048.104-.001.143.626.521,1.017,1.247,1.019,2.053l.009,3.517c-.032,1.487-1.168,2.638-2.627,2.761ZM305.268,218.287v-3.35c0-.055-.045-.1-.1-.1l-2.6-.003c-.055,0-.1.045-.1.1v3.997c0,.055.045.1.1.1h1.983c.412-.001.73-.322.716-.744ZM305.268,225.363v-2.865c-.026-.369-.31-.667-.689-.667h-2.011c-.055-.001-.1.044-.1.099v3.992c0,.055.045.1.1.1l2.068-.007c.342-.001.605-.317.631-.651Z"/>
+      <path d="M319.171,228.837h-2.591c-.055,0-.1-.045-.1-.1l-.009-6.179c0-.399-.288-.727-.699-.728l-1.996-.002c-.055,0-.1.045-.1.1l-.011,6.809c0,.055-.045.1-.1.1h-2.595c-.055,0-.1-.045-.1-.1v-16.604c0-.055.045-.1.1-.1l5.55.003c1.491,0,2.695,1.209,2.754,2.687l-.006,3.576c-.001.815-.412,1.547-1.014,2.058-.046.039-.046.105,0,.143.608.518,1.013,1.248,1.014,2.056l.005,6.18c0,.055-.045.1-.1.1ZM316.47,218.288v-2.775c-.016-.358-.294-.675-.668-.675h-2.027c-.055-.001-.1.044-.1.099v3.995c0,.055.045.1.1.1l1.999-.003c.401,0,.708-.334.696-.74Z"/>
+      <path d="M339.9,228.83h-3.167c-1.461-.118-2.609-1.298-2.622-2.788v-13.911c0-.055.045-.1.1-.1h2.608c.055,0,.1.044.1.099v13.237c.025.348.297.649.649.649h1.496c.363,0,.637-.317.648-.677v-13.208c0-.055.045-.1.1-.1h2.606c.055,0,.1.046.1.101v13.882c.004,1.497-1.149,2.699-2.618,2.817Z"/>
+      <path d="M353.597,228.837h-2.591c-.055,0-.1-.045-.1-.1l.009-13.221c0-.361-.307-.675-.655-.675l-1.472-.002c-.355,0-.67.304-.671.679l-.003,13.22c0,.055-.045.1-.1.1h-2.591c-.055,0-.1-.045-.1-.1l.003-14.01c.001-1.484,1.29-2.692,2.74-2.692h2.887c1.381-.001,2.526,1.026,2.744,2.39v14.312c0,.055-.044.1-.1.1Z"/>
+    </g>
+  <g id="Digits"></g>
+</svg>
+<script src="../sizing.js"></script>
+<script type="module">
+// The seven segments, each with mitred ends: top, upper right, lower right, bottom, lower left, upper left, middle.
+const W = 28, H = 46, T = 5.6, GAP = 0.7;
+const M = H / 2, t = T / 2;
+const SEGMENTS = [
+  `M${GAP} 0H${W - GAP}L${W - T - GAP} ${T}H${T + GAP}Z`,
+  `M${W} ${GAP}V${M - GAP}L${W - T} ${M - t - GAP}V${T + GAP}Z`,
+  `M${W} ${H - GAP}V${M + GAP}L${W - T} ${M + t + GAP}V${H - T - GAP}Z`,
+  `M${GAP} ${H}H${W - GAP}L${W - T - GAP} ${H - T}H${T + GAP}Z`,
+  `M0 ${H - GAP}V${M + GAP}L${T} ${M + t + GAP}V${H - T - GAP}Z`,
+  `M0 ${GAP}V${M - GAP}L${T} ${M - t - GAP}V${T + GAP}Z`,
+  `M${GAP * 2} ${M}L${T} ${M - t}H${W - T}L${W - GAP * 2} ${M}L${W - T} ${M + t}H${T}Z`,
+];
+const LIT = ["012345", "12", "01346", "01236", "1256", "02356", "023456", "012", "0123456", "012356"];
+
+// Four digits and the point between them. A single-figure hour has no zero in front of it.
+const LEFT = [-90, -50, 19, 60], TOP = -33;
+const digits = document.getElementById("Digits");
+digits.innerHTML = LEFT.map((x) => `<path transform="translate(${x} ${TOP})"/>`).join("") +
+  `<rect x="-4.5" y="${TOP + H - 14}" width="7.5" height="14" rx=".5"/>`;
+const cells = digits.querySelectorAll("path");
+
+placeDrawing(document.querySelector("svg"), 420, 420, [450, 530]);
+
+let shown = "";
+function draw() {
+  const now = new Date();
+  const text = String(now.getHours()).padStart(2) + String(now.getMinutes()).padStart(2, "0");
+  if (text === shown) return;
+  shown = text;
+  cells.forEach((cell, i) => cell.setAttribute("d", text[i] === " " ? "" : [...LIT[text[i]]].map((n) => SEGMENTS[n]).join("")));
+}
+setInterval(draw, 200);
+document.addEventListener("visibilitychange", draw);
+draw();
+</script></body></html>

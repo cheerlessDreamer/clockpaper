@@ -3,8 +3,22 @@ import AppKit
 /// One bundled timepiece. Its page lives at Clocks/<id>/index.html. An id such as "aw20?plain" is a variation
 /// drawn by the same page, which reads the part after the "?" from its address.
 struct Clock: Decodable, Equatable {
+    /// The groups in the settings window, in the order they are shown.
+    enum Kind: String, Decodable, CaseIterable {
+        case desk, wrist, wall
+
+        var title: String {
+            switch self {
+            case .desk: return "Desk clocks"
+            case .wrist: return "Wristwatches"
+            case .wall: return "Wall clocks"
+            }
+        }
+    }
+
     let id: String
     let name: String
+    let kind: Kind
     var variant: String?
     var barometer: Bool?
 

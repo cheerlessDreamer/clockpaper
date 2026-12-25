@@ -53,8 +53,8 @@ function sharpen(svg, px, x = 0, y = 0) {
     }
   }
   for (const el of svg.querySelectorAll("g[transform^='translate(']:not(#Words *)")) {
-    const move = el.getAttribute("transform").match(/^translate\((-?[\d.]+)\)$/);
-    if (move) el.setAttribute("transform", `translate(${by(Number(move[1]))})`);
+    const move = el.getAttribute("transform").match(/^translate\((-?[\d.]+)(?: (-?[\d.]+))?\)$/);
+    if (move) el.setAttribute("transform", `translate(${by(Number(move[1]))} ${by(Number(move[2] ?? 0))})`);
   }
 }
 

@@ -23,7 +23,7 @@ let output = CGSize(width: 360, height: 300)    // shown at half this size, so s
 for entry in entries {
     let parts = entry.id.split(separator: "?").map(String.init)
     let folder = clocks.appendingPathComponent(parts[0])
-    let isWide = parts[0] == "abw21", isWatch = parts[0].hasPrefix("aw")
+    let isWide = parts[0] == "abw21", isWatch = parts[0].hasPrefix("aw") || parts[0] == "dw20"
     let page = isWide ? CGSize(width: 960, height: 800) : CGSize(width: 720, height: 600)
     for (name, look) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
         let config = WKWebViewConfiguration()

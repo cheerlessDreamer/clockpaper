@@ -62,18 +62,28 @@ struct SettingsView: View {
     private var clocks: some View {
         VStack(spacing: 20) {
             if wallpaper.displays.count > 1 { displayPicker }
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(ClockTile.size.width), spacing: 16), count: 3), spacing: 14) {
-                ForEach(wallpaper.gallery.clocks, id: \.id) { clock in
-                    ClockTile(
-                        clock: clock, drawing: wallpaper.gallery.drawing(for: clock),
-                        isSelected: wallpaper.isShowing(clock, on: display)
-                    ) { wallpaper.show(clock, on: display) }
-                    .overlay(alignment: .topTrailing) { if clock.barometer == true { BarometerInfo() } }
+            ForEach(Clock.Kind.allCases, id: \.self) { kind in
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(kind.title).font(.headline).accessibilityAddTraits(.isHeader)
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.fixed(ClockTile.size.width), spacing: 14), count: 5),
+                        alignment: .leading, spacing: 14
+                    ) {
+                        ForEach(wallpaper.gallery.clocks.filter { $0.kind == kind }, id: \.id, content: tile)
+                    }
                 }
             }
             if wallpaper.isLocationBlocked { locationNote }
         }
         .padding(24)
+    }
+
+    private func tile(_ clock: Clock) -> some View {
+        ClockTile(
+            clock: clock, drawing: wallpaper.gallery.drawing(for: clock),
+            isSelected: wallpaper.isShowing(clock, on: display)
+        ) { wallpaper.show(clock, on: display) }
+        .overlay(alignment: .topTrailing) { if clock.barometer == true { BarometerInfo() } }
     }
 
     private var displayPicker: some View {
@@ -127,6 +137,7 @@ struct SettingsView: View {
             }
             .formStyle(.grouped)
             .scrollDisabled(true)
+            .frame(width: 560)
             HStack {
                 Spacer()
                 Button("Quit Braun Wallpaper") { NSApp.terminate(nil) }
@@ -166,7 +177,7 @@ private struct BarometerInfo: View {
 }
 
 private struct ClockTile: View {
-    static let size = CGSize(width: 160, height: 133)
+    static let size = CGSize(width: 144, height: 120)
 
     let clock: Clock
     let drawing: (light: NSImage?, dark: NSImage?)
